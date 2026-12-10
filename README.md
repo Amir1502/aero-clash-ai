@@ -1,4 +1,4 @@
-# AeroClash & AeroChess AI
+# AeroClash AI
 
 Монорепозиторий с локальными ИИ-инструментами для **Clash Royale** (ПК + Android) и **шахмат** (Chrome/Edge MV3 + Android).
 
@@ -59,21 +59,4 @@ royalefish-ft\.venv\Scripts\python.exe -m pytest royalefish-ft\tests\test_pipeli
 - `clashroyale-ai/` — ПК-бот на базе `ClashRoyaleBuildABot` + `launch_aero.py` и захват окна Windows (`pc_window.py`, `overlay.py`).
 - `android-clash/` — Android-приложение `AeroClash AI` (`RoyaleFishOnnxPolicy.kt`, `OnnxClashDetector.kt`, `ScreenCaptureService.kt`, `OverlayService.kt`).
 
----
 
-## 2. AeroChess AI — Chess.com & Lichess (`extension/`, `android/`, `server/`)
-
-Локальное расширение Chrome / Edge (Manifest V3) и Android-приложение на базе **Stockfish 19 WASM** (`lite-single`):
-
-- **Два режима вывода:** нативный `Side Panel` (0 DOM-узлов на странице) или изолированный `Closed Shadow DOM`.
-- **ELO-профили (`1200`–`2400` / `max`)** и Log-Normal тайминги.
-- **Win32 Input Bridge (`isTrusted: true`):** `npm run input-bridge` поднимает локальный мост на `127.0.0.1:8788` через `SendInput` с кривыми Безье.
-
-```bash
-npm install
-npm run build
-npm test
-npm run input-bridge   # Win32 OS Input Bridge
-npm run server         # Сервер лицензий
-npm run bot            # Telegram-бот
-```
