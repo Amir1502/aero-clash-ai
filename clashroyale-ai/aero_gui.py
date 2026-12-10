@@ -13,6 +13,36 @@ from pathlib import Path
 from tkinter import ttk
 
 ROOT = Path(__file__).resolve().parent
+
+
+def _ensure_venv() -> None:
+    if os.environ.get("AERO_VENV_REEXEC") == "1":
+        return
+    venv_dir = ROOT / ".venv"
+    venv_name = "pythonw.exe" if Path(sys.executable).name.lower() == "pythonw.exe" else "python.exe"
+    venv_py = venv_dir / "Scripts" / venv_name
+    if not venv_py.exists():
+        venv_py = venv_dir / "Scripts" / "python.exe"
+    if not venv_py.exists():
+        return
+    try:
+        if Path(sys.prefix).resolve() == venv_dir.resolve():
+            return
+        if Path(sys.executable).resolve() == venv_py.resolve():
+            return
+    except OSError:
+        return
+    import subprocess
+
+    env = os.environ.copy()
+    env["AERO_VENV_REEXEC"] = "1"
+    raise SystemExit(
+        subprocess.call([str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]], env=env)
+    )
+
+
+_ensure_venv()
+
 FT_ROOT = ROOT.parent / "royalefish-ft"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
