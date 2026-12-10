@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 # How sure of the time the timer model must be to call it a battle. On
 # battle frames it's 0.99 or more; on menus it reads nothing.
-BATTLE_TIMER_CONFIDENCE = 0.95
+BATTLE_TIMER_CONFIDENCE = 0.85
 
 
 class ScreenDetector:
@@ -62,13 +62,13 @@ class ScreenDetector:
         there."""
         self.last_timer = None
         self.last_elixir = None
-        ((text, confidence),) = self.timer.read_scored(
-            [crop(image, TIMER_BOX)]
-        )
-        timer = timer_reader.parse(text)
+        timer, confidence = timer_reader.read_timer_scored(self.timer, image)
         if timer is None or confidence < BATTLE_TIMER_CONFIDENCE:
             return False
-        (number,) = self.elixir.read([crop(image, ELIXIR_NUMBER_BOX)])
+        dy = elixir_reader.detect_bar_shift(image)
+        (number,) = self.elixir.read(
+            [crop(image, elixir_reader.shifted_box(ELIXIR_NUMBER_BOX, dy))]
+        )
         if number is not None and number <= elixir_reader.MAX_ELIXIR:
             self.last_timer = timer
             self.last_elixir = number

@@ -19,6 +19,10 @@ from scipy.optimize import linear_sum_assignment
 from clashroyalebuildabot.constants.paths import MODELS_DIR
 from clashroyalebuildabot.constants.screenshot import CARD_BOXES
 from clashroyalebuildabot.detectors import openvino_model
+from clashroyalebuildabot.detectors.elixir_reader import (
+    detect_bar_shift,
+    shifted_box,
+)
 from clashroyalebuildabot.game.cards import Card
 from clashroyalebuildabot.utils.error_handling import WikifiedError
 from clashroyalebuildabot.utils.image import crop, resize
@@ -147,7 +151,8 @@ class CardDetector:
         return bool(np.mean(np.std(art, axis=2)) > self.grey_std_threshold)
 
     def run(self, image: np.ndarray) -> tuple[list[Card | None], list[int]]:
-        crops = [crop(image, position) for position in CARD_BOXES]
+        dy = detect_bar_shift(image)
+        crops = [crop(image, shifted_box(position, dy)) for position in CARD_BOXES]
         costs = self._apply_memory(self._match_costs(crops))
         # Every position holds a different card.
         _, idx = linear_sum_assignment(costs)

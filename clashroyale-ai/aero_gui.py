@@ -266,11 +266,24 @@ class AeroClashDesktopApp:
             fg=ACCENT_CYAN,
             font=("Segoe UI", 10, "bold"),
             relief="flat",
-            width=9,
+            width=8,
             pady=10,
             command=self._on_self_test,
         )
-        self.btn_test.pack(side="left")
+        self.btn_test.pack(side="left", padx=(0, 6))
+
+        self.btn_frame = tk.Button(
+            btn_row,
+            text="Кадр",
+            bg=BG_INPUT,
+            fg=TEXT_PRIMARY,
+            font=("Segoe UI", 10, "bold"),
+            relief="flat",
+            width=6,
+            pady=10,
+            command=self._on_frame_check,
+        )
+        self.btn_frame.pack(side="left")
 
         # Window card
         win_card = self._card_frame(container)
@@ -332,7 +345,7 @@ class AeroClashDesktopApp:
                 activebackground=BG_CARD,
                 activeforeground=TEXT_PRIMARY,
                 font=("Segoe UI", 9),
-                command=self._persist,
+                command=self._on_mode_change,
             ).pack(side="left", padx=(0, 10))
 
         e_row = tk.Frame(mode_card, bg=BG_CARD)
@@ -592,6 +605,42 @@ class AeroClashDesktopApp:
             self.controller.resume()
         else:
             self.controller.pause()
+
+    def _on_mode_change(self) -> None:
+        self._persist()
+        mode = self.var_mode.get()
+        is_adv = mode == "advisor"
+        self.controller.update_config({"bot": {"advisor_only": is_adv}})
+        bot = getattr(self.controller, "_bot", None)
+        if bot is not None:
+            bot.advisor_only = is_adv
+            self._append_log(f"Режим переключён на лету: {'Подсказчик' if is_adv else 'Автоигра'}")
+
+    def _on_frame_check(self) -> None:
+        def _worker() -> None:
+            try:
+                import cv2
+                from clashroyalebuildabot.detectors.screen_detector import ScreenDetector
+
+                title = self.var_window.get().strip() or "Clash Royale"
+                dev = PcWindowDevice(title)
+                shot = dev.take_screenshot()
+                if shot is None:
+                    self._append_log("Кадр: не удалось захватить окно")
+                    return
+                debug_dir = ROOT / "debug"
+                debug_dir.mkdir(parents=True, exist_ok=True)
+                cv2.imwrite(str(debug_dir / "last_check.png"), cv2.cvtColor(shot, cv2.COLOR_RGB2BGR))
+                sd = ScreenDetector()
+                scr = sd.run(shot)
+                btns = ", ".join(b.name for b in sd.last_buttons[:4])
+                self._append_log(
+                    f"Кадр OK: screen={scr.name}, timer={sd.last_timer}, elixir={sd.last_elixir}, btns=[{btns}]"
+                )
+            except Exception as exc:
+                self._append_log(f"Кадр ошибка: {exc}")
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _on_self_test(self) -> None:
         def _worker() -> None:

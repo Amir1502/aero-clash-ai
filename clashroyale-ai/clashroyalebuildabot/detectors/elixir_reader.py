@@ -40,24 +40,58 @@ FILL_PROBE = 25
 MAX_GAP = 4
 
 
-def _pink_columns(bar: np.ndarray) -> np.ndarray:
-    """Whether each column of the bar is mostly the fill's pink: its usual
-    pink, or the pale pink the elixir a selected card would cost turns. (A
-    selected card's cost outline is near white, and doesn't count.)"""
+def shifted_box(
+    box: tuple[int, int, int, int], dy: int, height: int = 652
+) -> tuple[int, int, int, int]:
+    """Shift a screenshot box vertically by dy while keeping its height."""
+    if dy == 0:
+        return box
+    left, top, right, bottom = box
+    bh = bottom - top
+    new_top = min(max(0, top + dy), max(0, height - bh))
+    return (left, new_top, right, min(height, new_top + bh))
+
+
+def _pink_mask(bar: np.ndarray) -> np.ndarray:
+    """Per-pixel mask for the elixir bar's pink or pale-pink fill."""
     r, g, b = (bar[..., i].astype(np.int16) for i in range(3))
     pink = (r > 140) & (b > 150) & (g < 150) & (r - g > 50)
     pale = (r > 220) & (b > 220) & (g > 160) & (g < 242)
-    return (pink | pale).mean(axis=0) > 0.5
+    return pink | pale
+
+
+def _pink_columns(bar: np.ndarray) -> np.ndarray:
+    """Whether each column of the bar is mostly the fill's pink."""
+    return _pink_mask(bar).mean(axis=0) > 0.5
+
+
+def detect_bar_shift(image: np.ndarray) -> int:
+    """Detect vertical shift (dy) of the pink elixir bar relative to ELIXIR_BOX."""
+    if _pink_columns(crop(image, ELIXIR_BOX)).any():
+        return 0
+    left, _, right, _ = ELIXIR_BOX
+    y0, y1 = 600, min(650, image.shape[0])
+    if y1 <= y0:
+        return 0
+    band = image[y0:y1, left:right]
+    row_hits = _pink_mask(band).sum(axis=1)
+    best_rel = int(np.argmax(row_hits))
+    if int(row_hits[best_rel]) < 16:
+        return 0
+    best_y = y0 + best_rel
+    return int(np.clip(best_y - 635, -30, 14))
 
 
 def bar_shows(image: np.ndarray) -> bool:
     """Whether any of the elixir bar's pink fill is on screen."""
-    return bool(_pink_columns(crop(image, ELIXIR_BOX)).any())
+    dy = detect_bar_shift(image)
+    return bool(_pink_columns(crop(image, shifted_box(ELIXIR_BOX, dy))).any())
 
 
 def elixir_from_bar(image: np.ndarray) -> int:
     """Elixir from how far the pink fill reaches."""
-    pink = _pink_columns(crop(image, ELIXIR_BOX))
+    dy = detect_bar_shift(image)
+    pink = _pink_columns(crop(image, shifted_box(ELIXIR_BOX, dy)))
     start_window = pink[FILL_PROBE : FILL_PROBE + MAX_GAP + 1]
     if not start_window.any():
         return 0
@@ -79,7 +113,10 @@ class ElixirReader:
         self._model = digit_model.load(model_path)
 
     def run(self, image: np.ndarray) -> int:
-        (number,) = self._model.read([crop(image, ELIXIR_NUMBER_BOX)])
+        dy = detect_bar_shift(image)
+        (number,) = self._model.read(
+            [crop(image, shifted_box(ELIXIR_NUMBER_BOX, dy))]
+        )
         if number is not None and number <= MAX_ELIXIR:
             return number
         return elixir_from_bar(image)

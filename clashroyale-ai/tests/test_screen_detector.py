@@ -130,3 +130,13 @@ def test_a_blue_background_isnt_an_ok_button(detector: ScreenDetector) -> None:
         ("play_again_button", RESULTS_PLAY_AGAIN_BOX),
     )
     assert detector.run(image) == ScreenName.UNKNOWN
+
+
+def test_shifted_pc_hud_is_still_battle(detector: ScreenDetector) -> None:
+    # Google Play Games / tall windows can shift timer and elixir bars vertically
+    img = frame()
+    t_box = (TIMER_BOX[0], TIMER_BOX[1] - 16, TIMER_BOX[2], TIMER_BOX[3] - 16)
+    e_box = (ELIXIR_CROP_BOX[0], ELIXIR_CROP_BOX[1] - 12, ELIXIR_CROP_BOX[2], ELIXIR_CROP_BOX[3] - 12)
+    paste(img, TIMER, t_box)
+    paste(img, ELIXIR, e_box)
+    assert detector.run(img) == ScreenName.IN_GAME
