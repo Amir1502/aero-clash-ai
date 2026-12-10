@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroChess AI Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" id="statusDot"></span>
+        <div>
+          <div class="title-row">
+            <span class="title">AeroChess</span>
+            <span class="plan-pill" id="planPill">FREE</span>
+          </div>
+          <div class="subtitle" id="engineSubtitle">Stockfish 19 WASM</div>
+        </div>
+      </div>
+      <div class="master-toggles">
+        <label class="pill-toggle" title="Включить движок">
+          <input type="checkbox" id="enabled" />
+          <span>ИИ</span>
+        </label>
+        <label class="pill-toggle amber" title="Включить автоход">
+          <input type="checkbox" id="autoplayTop" />
+          <span>Авто</span>
+        </label>
+        <label class="pill-toggle" title="Показать оверлей">
+          <input type="checkbox" id="overlayVisible" />
+          <span>Стрелки</span>
+        </label>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="engine" type="button">Движок</button>
+      <button class="tab" data-tab="autoplay" type="button">Автоход</button>
+      <button class="tab" data-tab="visuals" type="button">Визуал</button>
+      <button class="tab" data-tab="assist" type="button">Помощь</button>
+      <button class="tab" data-tab="pro" type="button">Pro &amp; Лог</button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB 1: ENGINE -->
+      <section class="panel active" id="tab-engine">
+        <div class="group">
+          <div class="group-title">Поиск и глубина</div>
+          <div class="row">
+            <label for="searchMode">Режим поиска</label>
+            <select id="searchMode">
+              <option value="hybrid">Гибрид (Глубина + Время)</option>
+              <option value="depth">По глубине (Depth)</option>
+              <option value="movetime">По времени (Movetime)</option>
+              <option value="infinite">Непрерывный (Pro)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="depth">Глубина: <strong id="depthVal">16</strong> <span class="pro-tag" data-pro="depth">PRO &gt;12</span></label>
+            <input type="range" id="depth" min="1" max="28" step="1" />
+          </div>
+          <div class="row">
+            <label for="movetimeMs">Время на ход: <strong id="movetimeMsVal">800 ms</strong></label>
+            <input type="range" id="movetimeMs" min="50" max="10000" step="50" />
+          </div>
+          <div class="row">
+            <label for="minDisplayDepth">Мин. глубина показа: <strong id="minDisplayDepthVal">4</strong></label>
+            <input type="range" id="minDisplayDepth" min="1" max="14" step="1" />
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Сила игры</div>
+          <div class="row">
+            <label for="strengthMode">Режим силы</label>
+            <select id="strengthMode">
+              <option value="full">Максимум (Stockfish 19)</option>
+              <option value="elo">Ограничение по ELO</option>
+              <option value="skill">Skill Level (0–20)</option>
+            </select>
+          </div>
+          <div class="row" id="eloRow">
+            <label for="elo">Рейтинг ELO: <strong id="eloVal">2200</strong></label>
+            <input type="range" id="elo" min="1320" max="3190" step="20" />
+          </div>
+          <div class="row" id="skillRow">
+            <label for="skillLevel">Skill Level: <strong id="skillLevelVal">20</strong></label>
+            <input type="range" id="skillLevel" min="0" max="20" step="1" />
+          </div>
+          <div class="row switch-row">
+            <label for="humanizeEnabled">Гуманизатор (топ-линии) <span class="pro-tag" data-pro="humanizer">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="humanizeEnabled" /><span class="slider"></span></label>
+          </div>
+          <div class="row" id="humanizeTolRow">
+            <label for="humanizeCpTolerance">Допуск (cp): <strong id="humanizeCpToleranceVal">45</strong></label>
+            <input type="range" id="humanizeCpTolerance" min="0" max="200" step="5" />
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Триггер и ресурсы</div>
+          <div class="row">
+            <label for="triggerMode">Когда анализировать</label>
+            <select id="triggerMode">
+              <option value="my-turn">Только мой ход</option>
+              <option value="both-turns">Оба хода</option>
+              <option value="manual">Вручную</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="sideOverride">Моя сторона</label>
+            <select id="sideOverride">
+              <option value="auto">Авто (по доске)</option>
+              <option value="w">Белые</option>
+              <option value="b">Черные</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="multiPv">Линий MultiPV: <strong id="multiPvVal">3</strong> <span class="pro-tag" data-pro="multiPv">PRO</span></label>
+            <input type="range" id="multiPv" min="1" max="5" step="1" />
+          </div>
+          <div class="row">
+            <label for="hashMb">Hash память</label>
+            <select id="hashMb">
+              <option value="16">16 MB</option>
+              <option value="32">32 MB</option>
+              <option value="64">64 MB</option>
+              <option value="128">128 MB</option>
+              <option value="256">256 MB</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="moveOverhead">Move Overhead: <strong id="moveOverheadVal">10 ms</strong></label>
+            <input type="range" id="moveOverhead" min="0" max="500" step="10" />
+          </div>
+          <div class="row">
+            <label for="hintDelayMs">Задержка показа: <strong id="hintDelayMsVal">0 ms</strong></label>
+            <input type="range" id="hintDelayMs" min="0" max="3000" step="50" />
+          </div>
+          <div class="row">
+            <label for="hintJitterMs">Случайный разброс: <strong id="hintJitterMsVal">0 ms</strong></label>
+            <input type="range" id="hintJitterMs" min="0" max="1000" step="25" />
+          </div>
+          <div class="row switch-row">
+            <label for="showWdl">Считать WDL (Победа / Ничья / Проигрыш)</label>
+            <label class="switch"><input type="checkbox" id="showWdl" /><span class="slider"></span></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnClearHash">Очистить Hash</button>
+            <button type="button" class="btn danger" id="btnRestartEngine">Перезапустить</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: AUTO-PLAY -->
+      <section class="panel" id="tab-autoplay">
+        <div class="group">
+          <div class="group-title">Автоматическая игра</div>
+          <div class="row switch-row">
+            <label for="autoplayEnabled">Включить автоход (Alt+G)</label>
+            <label class="switch"><input type="checkbox" id="autoplayEnabled" /><span class="slider"></span></label>
+          </div>
+          <div class="info-note">
+            В Free режиме автоход работает против ботов и в анализе. Для Live-партий нужна лицензия <span class="pro-tag inline" data-pro="autoplayLive">PRO</span>. Экстренная остановка в любой момент клавишей <strong>Esc</strong>.
+          </div>
+          <div class="row">
+            <label for="autoplayMode">Темп игры</label>
+            <select id="autoplayMode">
+              <option value="smart">Умный (быстро дебют и маты, плавно миттельшпиль)</option>
+              <option value="human">Человечный (случайная пауза)</option>
+              <option value="instant">Мгновенный (мин. задержка)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="autoplayMinDelayMs">Мин. задержка хода: <strong id="autoplayMinDelayMsVal">350 ms</strong></label>
+            <input type="range" id="autoplayMinDelayMs" min="50" max="5000" step="50" />
+          </div>
+          <div class="row">
+            <label for="autoplayMaxDelayMs">Макс. задержка хода: <strong id="autoplayMaxDelayMsVal">1600 ms</strong></label>
+            <input type="range" id="autoplayMaxDelayMs" min="100" max="10000" step="100" />
+          </div>
+          <div class="row">
+            <label for="autoplayMinDepth">Мин. глубина перед ходом: <strong id="autoplayMinDepthVal">10</strong></label>
+            <input type="range" id="autoplayMinDepth" min="4" max="24" step="1" />
+          </div>
+          <div class="row">
+            <label for="autoPromoteTo">Превращение пешки</label>
+            <select id="autoPromoteTo">
+              <option value="engine">По выбору Stockfish</option>
+              <option value="q">Всегда в ферзя</option>
+            </select>
+          </div>
+          <div class="row switch-row">
+            <label for="onlyWhenFocused">Ходить только когда вкладка активна</label>
+            <label class="switch"><input type="checkbox" id="onlyWhenFocused" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="stopOnMouseMove">Отменять автоход при движении мыши</label>
+            <label class="switch"><input type="checkbox" id="stopOnMouseMove" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Скрытность и анти-детект</div>
+          <div class="row">
+            <label for="humanProfile">Профиль игры (анти-корреляция)</label>
+            <select id="humanProfile">
+              <option value="200">200 ELO (новичок)</option>
+              <option value="400">400 ELO</option>
+              <option value="600">600 ELO</option>
+              <option value="800">800 ELO</option>
+              <option value="1200">1200 ELO (мягкий)</option>
+              <option value="1500">1500 ELO</option>
+              <option value="1800">1800 ELO (сбалансированный)</option>
+              <option value="2100">2100 ELO (сильный)</option>
+              <option value="2400">2400 ELO (мастерский)</option>
+              <option value="max">Максимум (Stockfish 19, без сглаживания)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="inputMode">Способ ввода ходов</label>
+            <select id="inputMode">
+              <option value="os-bridge">Win32 OS Bridge (реальная мышь, isTrusted: true)</option>
+              <option value="synthetic-bots-only">Синтетика JS (только боты / тест)</option>
+            </select>
+          </div>
+          <div class="diag-box" id="osBridgeStatus">OS Bridge: проверка…</div>
+          <div class="row">
+            <label for="mouseMotionStyle">Траектория мыши</label>
+            <select id="mouseMotionStyle">
+              <option value="mixed">Смешанная (Drag + Click)</option>
+              <option value="drag">Перетаскивание (Drag)</option>
+              <option value="click">Два клика (Click)</option>
+            </select>
+          </div>
+          <div class="row switch-row">
+            <label for="blockUntrustedInput">Блокировать синтетический ввод (isTrusted: false)</label>
+            <label class="switch"><input type="checkbox" id="blockUntrustedInput" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="respectClock">Учитывать часы (ускорение в цейтноте)</label>
+            <label class="switch"><input type="checkbox" id="respectClock" /><span class="slider"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VISUALS -->
+      <section class="panel" id="tab-visuals">
+        <div class="group">
+          <div class="group-title">Режим оверлея</div>
+          <div class="row">
+            <label for="overlayMode">Куда выводить подсказки</label>
+            <select id="overlayMode">
+              <option value="shadow">Closed Shadow DOM (поверх доски, 1 скрытый узел)</option>
+              <option value="sidepanel-only">Только Side Panel (0 узлов на странице)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnOpenSidepanel">Открыть Side Panel</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Пресеты</div>
+          <div class="preset-row">
+            <button type="button" class="btn preset-btn" data-preset="tiktok-neon">TikTok Neon</button>
+            <button type="button" class="btn preset-btn" data-preset="gm-analysis">GM Analysis</button>
+            <button type="button" class="btn preset-btn" data-preset="stealth-minimal">Stealth</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Оверлей и стрелки</div>
+          <div class="row switch-row">
+            <label for="tiktokMode">Режим записи (скрыть кнопки HUD) <span class="pro-tag" data-pro="tiktokMode">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="tiktokMode" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showMoveClassBadge">Иконки оценки хода (!! / ??) <span class="pro-tag" data-pro="moveClassBadge">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="showMoveClassBadge" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showSparkline">График оценки и Accuracy % в HUD <span class="pro-tag" data-pro="sparkline">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="showSparkline" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <label for="arrowStyle">Стиль стрелок <span class="pro-tag" data-pro="neonArrows">PRO</span></label>
+            <select id="arrowStyle">
+              <option value="neon">Neon (свечение)</option>
+              <option value="classic">Classic (вектор)</option>
+              <option value="minimal">Minimal (тонкая)</option>
+              <option value="curved">Curved (плавная для коня)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="maxArrows">Макс. стрелок: <strong id="maxArrowsVal">2</strong></label>
+            <input type="range" id="maxArrows" min="1" max="5" step="1" />
+          </div>
+          <div class="row">
+            <label for="arrowWidth">Толщина: <strong id="arrowWidthVal">14</strong></label>
+            <input type="range" id="arrowWidth" min="4" max="24" step="1" />
+          </div>
+          <div class="row">
+            <label for="arrowOpacity">Прозрачность: <strong id="arrowOpacityVal">90%</strong></label>
+            <input type="range" id="arrowOpacity" min="0.15" max="1" step="0.05" />
+          </div>
+          <div class="row">
+            <label for="headScale">Наконечник: <strong id="headScaleVal">1.00x</strong></label>
+            <input type="range" id="headScale" min="0.6" max="1.6" step="0.05" />
+          </div>
+          <div class="row switch-row">
+            <label for="knightLShape">Г-образная стрелка для коня</label>
+            <label class="switch"><input type="checkbox" id="knightLShape" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="animateArrows">Анимация появления стрелок</label>
+            <label class="switch"><input type="checkbox" id="animateArrows" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showThreatArrow">Стрелка угрозы соперника <span class="pro-tag" data-pro="threatArrow">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="showThreatArrow" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showMoveBadges">Плашки оценки на клетке</label>
+            <label class="switch"><input type="checkbox" id="showMoveBadges" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showSquareHighlights">Подсветка клеток</label>
+            <label class="switch"><input type="checkbox" id="showSquareHighlights" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <label for="highlightStyle">Тип подсветки</label>
+            <select id="highlightStyle">
+              <option value="glow">Неоновая рамка</option>
+              <option value="fill">Заливка</option>
+              <option value="border">Контур</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Палитра стрелок</div>
+          <div class="color-grid">
+            <label>Ход #1 <input type="color" id="colorPrimary" /></label>
+            <label>Ход #2 <input type="color" id="colorSecondary" /></label>
+            <label>Ход #3 <input type="color" id="colorTertiary" /></label>
+            <label>Угроза <input type="color" id="colorThreat" /></label>
+            <label>Откуда <input type="color" id="colorFrom" /></label>
+            <label>Куда <input type="color" id="colorTo" /></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Eval-бар и HUD</div>
+          <div class="row switch-row">
+            <label for="showEvalBar">Полоска оценки (Eval Bar)</label>
+            <label class="switch"><input type="checkbox" id="showEvalBar" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <label for="evalBarSide">Сторона Eval-бара</label>
+            <select id="evalBarSide">
+              <option value="left">Слева от доски</option>
+              <option value="right">Справа от доски</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="evalBarWidth">Ширина: <strong id="evalBarWidthVal">22 px</strong></label>
+            <input type="range" id="evalBarWidth" min="14" max="36" step="2" />
+          </div>
+          <div class="row switch-row">
+            <label for="showWdlBar">Полоска WDL под Eval-баром</label>
+            <label class="switch"><input type="checkbox" id="showWdlBar" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="showHud">Плавающий HUD</label>
+            <label class="switch"><input type="checkbox" id="showHud" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="hudCompact">Компактный HUD</label>
+            <label class="switch"><input type="checkbox" id="hudCompact" /><span class="slider"></span></label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnResetHudPos">Сбросить позицию HUD</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ASSIST -->
+      <section class="panel" id="tab-assist">
+        <div class="group">
+          <div class="group-title">Платформы и режимы</div>
+          <div class="row switch-row">
+            <label for="enableLichess">Поддержка Lichess.org</label>
+            <label class="switch"><input type="checkbox" id="enableLichess" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="modeLive">Обычные партии (Live / Daily)</label>
+            <label class="switch"><input type="checkbox" id="modeLive" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="modeBots">Боты (Play Computer)</label>
+            <label class="switch"><input type="checkbox" id="modeBots" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="modePuzzles">Задачи (Puzzles)</label>
+            <label class="switch"><input type="checkbox" id="modePuzzles" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="modeAnalysis">Анализ (Analysis / Study)</label>
+            <label class="switch"><input type="checkbox" id="modeAnalysis" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Тренер и звуки</div>
+          <div class="row switch-row">
+            <label for="openingBook">Дебютная книга (ECO) <span class="pro-tag" data-pro="openingBook">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="openingBook" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="moveExplainer">Объяснение хода в HUD <span class="pro-tag" data-pro="moveExplainer">PRO</span></label>
+            <label class="switch"><input type="checkbox" id="moveExplainer" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="moveSounds">Звуки оценки хода (!! / ??)</label>
+            <label class="switch"><input type="checkbox" id="moveSounds" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="blunderAlert">Баннер при зевке</label>
+            <label class="switch"><input type="checkbox" id="blunderAlert" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <label for="blunderThresholdCp">Порог зевка: <strong id="blunderThresholdCpVal">180 cp</strong></label>
+            <input type="range" id="blunderThresholdCp" min="50" max="500" step="10" />
+          </div>
+          <div class="row switch-row">
+            <label for="mateAlert">Баннер при мате</label>
+            <label class="switch"><input type="checkbox" id="mateAlert" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="audioPing">Сигнал готовности поиска</label>
+            <label class="switch"><input type="checkbox" id="audioPing" /><span class="slider"></span></label>
+          </div>
+          <div class="row switch-row">
+            <label for="holdToPeek">Hold-to-Peek (показ по удержанию)</label>
+            <label class="switch"><input type="checkbox" id="holdToPeek" /><span class="slider"></span></label>
+          </div>
+          <div class="row">
+            <label for="holdToPeekKey">Клавиша удержания</label>
+            <select id="holdToPeekKey">
+              <option value="Shift">Shift</option>
+              <option value="Alt">Alt</option>
+              <option value="Control">Ctrl</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PRO & DIAGNOSTICS -->
+      <section class="panel" id="tab-pro">
+        <div class="group">
+          <div class="group-title">Лицензия и тариф</div>
+          <div class="diag-box" id="licenseBox">Тариф: Free</div>
+          <div class="row">
+            <label for="licenseKeyInput">Лицензионный ключ</label>
+            <input type="text" id="licenseKeyInput" placeholder="AERO-PRO-..." />
+          </div>
+          <div class="row">
+            <label for="serverUrlInput">URL сервера лицензий</label>
+            <input type="text" id="serverUrlInput" placeholder="https://aerochess-bot.vercel.app" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnActivateKey">Активировать</button>
+            <button type="button" class="btn" id="btnVerifyKey">Проверить</button>
+            <button type="button" class="btn danger" id="btnDeactivateKey">Сбросить</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnOpenReview">Открыть Game Review на вкладке</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Горячие клавиши</div>
+          <div class="row">
+            <label for="hkToggleOverlay">Скрыть / Показать стрелки</label>
+            <input type="text" class="hotkey-input" id="hkToggleOverlay" readonly />
+          </div>
+          <div class="row">
+            <label for="hkToggleEngine">Вкл / Выкл движок</label>
+            <input type="text" class="hotkey-input" id="hkToggleEngine" readonly />
+          </div>
+          <div class="row">
+            <label for="hkToggleAutoplay">Вкл / Выкл автоход</label>
+            <input type="text" class="hotkey-input" id="hkToggleAutoplay" readonly />
+          </div>
+          <div class="row">
+            <label for="hkForceAnalyze">Принудительный анализ</label>
+            <input type="text" class="hotkey-input" id="hkForceAnalyze" readonly />
+          </div>
+          <div class="row">
+            <label for="hkToggleThreat">Стрелка угрозы</label>
+            <input type="text" class="hotkey-input" id="hkToggleThreat" readonly />
+          </div>
+          <div class="row">
+            <label for="hkToggleHud">Скрыть / Показать HUD</label>
+            <input type="text" class="hotkey-input" id="hkToggleHud" readonly />
+          </div>
+          <div class="row">
+            <label for="hkCyclePreset">Переключить пресет</label>
+            <input type="text" class="hotkey-input" id="hkCyclePreset" readonly />
+          </div>
+          <div class="row">
+            <label for="hkToggleTiktokMode">Режим записи (TikTok)</label>
+            <input type="text" class="hotkey-input" id="hkToggleTiktokMode" readonly />
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Профиль и диагностика</div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnExport">Экспорт JSON</button>
+            <button type="button" class="btn" id="btnImport">Импорт JSON</button>
+            <button type="button" class="btn danger" id="btnResetAll">Сброс</button>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+          <div class="diag-box" id="diagInfo">Загрузка…</div>
+          <pre class="uci-log" id="uciLog">Ожидание логов…</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/license.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

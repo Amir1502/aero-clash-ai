@@ -1,0 +1,681 @@
+{
+  "tau": 0.55,
+  "king_vid": 1,
+  "princess_vid": 2,
+  "unknown_vid": 3,
+  "card_to_vid": {
+    "archer_queen": 73,
+    "archers": 5,
+    "arrows": 113,
+    "baby_dragon": 19,
+    "balloon": 10,
+    "bandit": 50,
+    "barbarian_barrel": 127,
+    "barbarian_hut": 102,
+    "barbarians": 12,
+    "bats": 53,
+    "battle_healer": 71,
+    "battle_ram": 40,
+    "berserker": 93,
+    "bomb_tower": 101,
+    "bomber": 17,
+    "boss_bandit": 139,
+    "bowler": 38,
+    "cannon": 97,
+    "cannon_cart": 58,
+    "clone": 125,
+    "dark_prince": 31,
+    "dart_goblin": 44,
+    "earthquake": 126,
+    "electro_dragon": 67,
+    "electro_giant": 83,
+    "electro_spirit": 82,
+    "electro_wizard": 46,
+    "elite_barbarians": 47,
+    "elixir_collector": 104,
+    "elixir_golem": 70,
+    "executioner": 49,
+    "fire_spirit": 35,
+    "fireball": 112,
+    "firecracker": 68,
+    "fisherman": 65,
+    "flying_machine": 61,
+    "freeze": 117,
+    "furnace": 107,
+    "giant": 7,
+    "giant_skeleton": 24,
+    "giant_snowball": 129,
+    "goblin_barrel": 116,
+    "goblin_cage": 109,
+    "goblin_curse": 133,
+    "goblin_demolisher": 87,
+    "goblin_drill": 110,
+    "goblin_gang": 45,
+    "goblin_giant": 64,
+    "goblin_hut": 98,
+    "goblin_machine": 88,
+    "goblins": 6,
+    "goblinstein": 138,
+    "golden_knight": 74,
+    "golem": 13,
+    "graveyard": 122,
+    "guards": 29,
+    "heal_spirit": 128,
+    "hog_rider": 25,
+    "hunter": 48,
+    "ice_golem": 42,
+    "ice_spirit": 34,
+    "ice_wizard": 27,
+    "inferno_dragon": 41,
+    "inferno_tower": 100,
+    "knight": 4,
+    "lava_hound": 33,
+    "lightning": 119,
+    "little_prince": 137,
+    "lumberjack": 39,
+    "magic_archer": 66,
+    "mega_knight": 59,
+    "mega_minion": 43,
+    "mighty_miner": 69,
+    "miner": 36,
+    "minion_horde": 26,
+    "minions": 9,
+    "minipekka": 22,
+    "mirror": 118,
+    "monk": 76,
+    "mortar": 99,
+    "mother_witch": 81,
+    "musketeer": 18,
+    "night_witch": 52,
+    "pekka": 8,
+    "phoenix": 85,
+    "poison": 121,
+    "prince": 20,
+    "princess": 30,
+    "rage": 114,
+    "ram_rider": 55,
+    "rascals": 57,
+    "rocket": 115,
+    "royal_delivery": 130,
+    "royal_ghost": 54,
+    "royal_giant": 28,
+    "royal_hogs": 63,
+    "royal_recruits": 51,
+    "rune_giant": 92,
+    "skeleton_army": 16,
+    "skeleton_barrel": 60,
+    "skeleton_dragons": 79,
+    "skeleton_king": 72,
+    "skeletons": 14,
+    "sparky": 37,
+    "spear_goblins": 23,
+    "spirit_empress": 134,
+    "suspicious_bush": 89,
+    "tesla": 103,
+    "the_log": 123,
+    "three_musketeers": 32,
+    "tombstone": 106,
+    "tornado": 124,
+    "valkyrie": 15,
+    "vines": 135,
+    "void": 132,
+    "wall_breakers": 62,
+    "witch": 11,
+    "wizard": 21,
+    "x_bow": 105,
+    "zap": 120,
+    "zappies": 56
+  },
+  "unit_to_netb": {
+    "archer": [
+      5,
+      4,
+      0.0
+    ],
+    "archer_queen": [
+      73,
+      5,
+      0.0
+    ],
+    "balloon": [
+      10,
+      12,
+      1.0
+    ],
+    "bandit": [
+      50,
+      7,
+      0.0
+    ],
+    "barbarian": [
+      12,
+      17,
+      0.0
+    ],
+    "barbarian_hut": [
+      102,
+      18,
+      0.0
+    ],
+    "bat": [
+      53,
+      21,
+      1.0
+    ],
+    "battle_healer": [
+      71,
+      23,
+      0.0
+    ],
+    "battle_ram": [
+      40,
+      24,
+      0.0
+    ],
+    "bomb_tower": [
+      101,
+      30,
+      0.0
+    ],
+    "bomber": [
+      17,
+      32,
+      0.0
+    ],
+    "bowler": [
+      38,
+      35,
+      0.0
+    ],
+    "brawler": [
+      109,
+      80,
+      0.0
+    ],
+    "cannon": [
+      97,
+      40,
+      0.0
+    ],
+    "cannon_cart": [
+      58,
+      146,
+      0.0
+    ],
+    "dark_prince": [
+      31,
+      46,
+      0.0
+    ],
+    "dart_goblin": [
+      44,
+      28,
+      0.0
+    ],
+    "electro_dragon": [
+      67,
+      53,
+      1.0
+    ],
+    "electro_giant": [
+      83,
+      54,
+      0.0
+    ],
+    "electro_spirit": [
+      82,
+      55,
+      0.0
+    ],
+    "electro_wizard": [
+      46,
+      56,
+      0.0
+    ],
+    "elite_barbarian": [
+      47,
+      1,
+      0.0
+    ],
+    "elixir_collector": [
+      104,
+      60,
+      0.0
+    ],
+    "elixir_golem_large": [
+      70,
+      61,
+      0.0
+    ],
+    "elixir_golem_medium": [
+      70,
+      62,
+      0.0
+    ],
+    "elixir_golem_small": [
+      70,
+      63,
+      0.0
+    ],
+    "executioner": [
+      49,
+      8,
+      0.0
+    ],
+    "fire_spirit": [
+      35,
+      0,
+      0.0
+    ],
+    "firecracker": [
+      68,
+      65,
+      0.0
+    ],
+    "fisherman": [
+      65,
+      67,
+      0.0
+    ],
+    "flying_machine": [
+      61,
+      51,
+      1.0
+    ],
+    "furnace": [
+      107,
+      0,
+      0.0
+    ],
+    "giant": [
+      7,
+      74,
+      0.0
+    ],
+    "giant_skeleton": [
+      24,
+      77,
+      0.0
+    ],
+    "giant_snowball": [
+      129,
+      0,
+      0.0
+    ],
+    "goblin": [
+      6,
+      79,
+      0.0
+    ],
+    "goblin_cage": [
+      109,
+      81,
+      0.0
+    ],
+    "goblin_drill": [
+      110,
+      87,
+      0.0
+    ],
+    "goblin_hut": [
+      98,
+      0,
+      0.0
+    ],
+    "golden_knight": [
+      74,
+      105,
+      0.0
+    ],
+    "golem": [
+      13,
+      106,
+      0.0
+    ],
+    "golemite": [
+      13,
+      107,
+      0.0
+    ],
+    "guard": [
+      29,
+      191,
+      0.0
+    ],
+    "heal_spirit": [
+      128,
+      109,
+      0.0
+    ],
+    "hog": [
+      81,
+      0,
+      0.0
+    ],
+    "hog_rider": [
+      25,
+      110,
+      0.0
+    ],
+    "baby_dragon": [
+      19,
+      10,
+      1.0
+    ],
+    "hunter": [
+      48,
+      111,
+      0.0
+    ],
+    "ice_golem": [
+      42,
+      113,
+      0.0
+    ],
+    "ice_spirit": [
+      34,
+      0,
+      0.0
+    ],
+    "ice_wizard": [
+      27,
+      117,
+      0.0
+    ],
+    "inferno_dragon": [
+      41,
+      118,
+      1.0
+    ],
+    "inferno_tower": [
+      100,
+      120,
+      0.0
+    ],
+    "knight": [
+      4,
+      122,
+      0.0
+    ],
+    "lava_hound": [
+      33,
+      125,
+      1.0
+    ],
+    "lava_pup": [
+      33,
+      0,
+      1.0
+    ],
+    "little_prince": [
+      137,
+      127,
+      0.0
+    ],
+    "lumberjack": [
+      39,
+      161,
+      0.0
+    ],
+    "magic_archer": [
+      66,
+      57,
+      0.0
+    ],
+    "mega_knight": [
+      59,
+      128,
+      0.0
+    ],
+    "mega_minion": [
+      43,
+      130,
+      1.0
+    ],
+    "mighty_miner": [
+      69,
+      134,
+      0.0
+    ],
+    "miner": [
+      36,
+      136,
+      0.0
+    ],
+    "minion": [
+      9,
+      140,
+      1.0
+    ],
+    "minipekka": [
+      22,
+      137,
+      0.0
+    ],
+    "monk": [
+      76,
+      143,
+      0.0
+    ],
+    "mortar": [
+      99,
+      144,
+      0.0
+    ],
+    "mother_witch": [
+      81,
+      227,
+      0.0
+    ],
+    "musketeer": [
+      18,
+      147,
+      0.0
+    ],
+    "night_witch": [
+      52,
+      50,
+      0.0
+    ],
+    "pekka": [
+      8,
+      151,
+      0.0
+    ],
+    "phoenix_egg": [
+      85,
+      154,
+      0.0
+    ],
+    "phoenix_large": [
+      85,
+      153,
+      1.0
+    ],
+    "phoenix_small": [
+      85,
+      153,
+      1.0
+    ],
+    "prince": [
+      20,
+      156,
+      0.0
+    ],
+    "princess": [
+      30,
+      158,
+      0.0
+    ],
+    "ram_rider": [
+      55,
+      165,
+      0.0
+    ],
+    "rascal_boy": [
+      57,
+      166,
+      0.0
+    ],
+    "rascal_girl": [
+      57,
+      167,
+      0.0
+    ],
+    "royal_ghost": [
+      54,
+      70,
+      0.0
+    ],
+    "royal_giant": [
+      28,
+      172,
+      0.0
+    ],
+    "royal_guardian": [
+      137,
+      0,
+      0.0
+    ],
+    "royal_hog": [
+      63,
+      174,
+      0.0
+    ],
+    "royal_recruit": [
+      51,
+      0,
+      0.0
+    ],
+    "skeleton": [
+      14,
+      178,
+      0.0
+    ],
+    "skeleton_dragon": [
+      79,
+      187,
+      1.0
+    ],
+    "skeleton_king": [
+      72,
+      188,
+      0.0
+    ],
+    "sparky": [
+      37,
+      234,
+      0.0
+    ],
+    "spear_goblin": [
+      23,
+      194,
+      0.0
+    ],
+    "tesla": [
+      103,
+      209,
+      0.0
+    ],
+    "tombstone": [
+      106,
+      214,
+      0.0
+    ],
+    "valkyrie": [
+      15,
+      219,
+      0.0
+    ],
+    "wall_breaker": [
+      62,
+      223,
+      0.0
+    ],
+    "witch": [
+      11,
+      226,
+      0.0
+    ],
+    "wizard": [
+      21,
+      229,
+      0.0
+    ],
+    "x_bow": [
+      105,
+      233,
+      0.0
+    ],
+    "zappy": [
+      56,
+      0,
+      0.0
+    ],
+    "berserker": [
+      93,
+      26,
+      0.0
+    ],
+    "boss_bandit": [
+      139,
+      34,
+      0.0
+    ],
+    "goblin_demolisher": [
+      87,
+      85,
+      0.0
+    ],
+    "goblin_giant": [
+      64,
+      92,
+      0.0
+    ],
+    "goblin_machine": [
+      88,
+      97,
+      0.0
+    ],
+    "goblinstein": [
+      138,
+      236,
+      0.0
+    ],
+    "goblinstein_doctor": [
+      138,
+      0,
+      0.0
+    ],
+    "rune_giant": [
+      92,
+      75,
+      0.0
+    ],
+    "skeleton_barrel": [
+      60,
+      182,
+      1.0
+    ],
+    "spirit_empress": [
+      134,
+      0,
+      0.0
+    ],
+    "spirit_empress_mounted": [
+      134,
+      132,
+      1.0
+    ],
+    "suspicious_bush": [
+      89,
+      208,
+      0.0
+    ],
+    "bomb": [
+      24,
+      0,
+      0.0
+    ]
+  }
+}

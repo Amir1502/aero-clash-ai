@@ -1,0 +1,37 @@
+# Dependencies & environments
+node_modules/
+dist/
+.vercel
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local state
+.env*
+server/.env
+server/data/licenses.json
+server/data/autopost.json
+server/data/tg.session
+
+# Android build artifacts
+android-clash/.gradle/
+android-clash/app/build/
+android-clash/local.properties
+android/.gradle/
+android/app/build/
+android/local.properties
+
+# Large binaries, datasets & downloaded wheels (APK is in GitHub Releases)
+*.mp4
+*.apk
+*.whl
+royalefish-ft/wheels/
+royalefish-ft/data/
+royalefish-ft/models/*.pt
+royalefish-ft/checkpoints/*.pt
+royalefish-ft/exports/royalefish_vision_fp32.onnx
+clashroyale-ai/platform-tools/
+clashroyale-ai/debug/

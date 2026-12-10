@@ -1,0 +1,10 @@
+<resources>
+    <color name="bg_root">#0B0F17</color>
+    <color name="bg_card">#131B29</color>
+    <color name="bg_input">#1A2436</color>
+    <color name="accent_cyan">#38BDF8</color>
+    <color name="accent_green">#22C55E</color>
+    <color name="accent_amber">#FACC15</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+</resources>

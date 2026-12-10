@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "installCommand": "node -e \"console.log('no server deps')\"",
+  "buildCommand": "node -e \"console.log('vercel api ready')\"",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" }
+  ]
+}

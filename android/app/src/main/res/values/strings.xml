@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AeroChess AI</string>
+    <string name="accessibility_service_label">AeroChess Автоход (Жесты)</string>
+    <string name="accessibility_service_description">Выполняет плавные жесты Безье по доске, когда включён автоход AeroChess AI.</string>
+</resources>

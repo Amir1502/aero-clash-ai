@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "chesscom": {
+    "board": "wc-chess-board, chess-board"
+  },
+  "lichess": {
+    "board": "cg-board"
+  }
+}

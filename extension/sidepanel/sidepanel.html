@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>AeroChess Side Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="sp-app">
+    <header class="sp-header">
+      <div class="sp-brand">
+        <span class="sp-dot" id="spDot"></span>
+        <span class="sp-title">AeroChess Panel</span>
+        <span class="sp-tier" id="spTier">FREE</span>
+      </div>
+      <div class="sp-badges">
+        <span class="sp-pill" id="spBridge">OS: —</span>
+        <span class="sp-pill" id="spSite">WAIT</span>
+      </div>
+    </header>
+
+    <div class="sp-board-row">
+      <div class="sp-eval-wrap">
+        <div class="sp-eval-fill" id="spEvalWhite"></div>
+        <span class="sp-eval-text" id="spEvalText">0.0</span>
+      </div>
+      <svg id="spBoard" class="sp-board" viewBox="0 0 400 400"></svg>
+    </div>
+
+    <div class="sp-meta" id="spMeta">Ожидание доски Chess.com или Lichess…</div>
+    <div class="sp-box sp-opening" id="spOpening" style="display:none"></div>
+    <div class="sp-box sp-coach" id="spCoach" style="display:none"></div>
+
+    <div class="sp-acc-row" id="spAccRow" style="display:none">
+      <span class="sp-pill" id="spAccW">Белые —</span>
+      <span class="sp-pill" id="spAccB">Черные —</span>
+    </div>
+
+    <div class="sp-lines" id="spLines"></div>
+
+    <div class="sp-actions">
+      <button type="button" class="sp-btn" id="spToggleEngine">ИИ</button>
+      <button type="button" class="sp-btn amber" id="spToggleAutoplay">Авто</button>
+      <button type="button" class="sp-btn" id="spToggleOverlayMode">Режим: Shadow</button>
+    </div>
+  </div>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/chess-utils.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

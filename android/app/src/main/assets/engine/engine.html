@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AeroChess Engine Host</title>
+</head>
+<body>
+<script>
+(function () {
+  let worker = null;
+
+  function notifyError(msg) {
+    try {
+      if (window.AeroEngineBridge && typeof window.AeroEngineBridge.onEngineError === 'function') {
+        window.AeroEngineBridge.onEngineError(String(msg || 'Unknown engine error'));
+      }
+    } catch (_) {}
+  }
+
+  function startWorker() {
+    if (worker) {
+      try { worker.terminate(); } catch (_) {}
+      worker = null;
+    }
+    try {
+      worker = new Worker('./stockfish-19-lite-single.js');
+      worker.onmessage = function (ev) {
+        const line = typeof ev.data === 'string' ? ev.data : String(ev.data || '');
+        if (window.AeroEngineBridge && typeof window.AeroEngineBridge.onUciLine === 'function') {
+          window.AeroEngineBridge.onUciLine(line);
+        }
+      };
+      worker.onerror = function (err) {
+        notifyError((err && err.message) ? err.message : 'Stockfish worker crashed');
+      };
+      worker.postMessage('uci');
+    } catch (e) {
+      notifyError(e && e.message ? e.message : String(e));
+    }
+  }
+
+  window.__sendUci = function (cmd) {
+    if (!worker) startWorker();
+    try {
+      worker.postMessage(String(cmd || ''));
+    } catch (e) {
+      notifyError(e && e.message ? e.message : String(e));
+    }
+  };
+
+  window.__restartEngine = function () {
+    startWorker();
+  };
+
+  startWorker();
+})();
+</script>
+</body>
+</html>

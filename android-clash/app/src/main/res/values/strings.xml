@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AeroClash AI</string>
+    <string name="accessibility_service_label">AeroClash AI Автоход</string>
+    <string name="accessibility_service_description">Выполняет касания для постановки карт в Clash Royale в режиме Автоигры</string>
+</resources>

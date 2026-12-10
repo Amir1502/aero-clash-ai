@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "AeroChess AI Pro — Chess.com & Lichess Assistant",
+  "version": "2.1.0",
+  "description": "Local Stockfish 19 WASM chess assistant with Side Panel zero-DOM view, closed Shadow DOM overlay, human profile sampling, and Win32 OS input bridge.",
+  "permissions": [
+    "storage",
+    "offscreen",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://www.chess.com/*",
+    "https://chess.com/*",
+    "https://lichess.org/*",
+    "https://*.lichess.org/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://*.vercel.app/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "AeroChess AI Pro",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.chess.com/*",
+        "https://chess.com/*",
+        "https://lichess.org/*",
+        "https://*.lichess.org/*"
+      ],
+      "js": [
+        "shared/defaults.js",
+        "shared/license.js",
+        "shared/chess-utils.js",
+        "shared/opening-book.js",
+        "shared/move-explainer.js",
+        "shared/human-profile.js",
+        "content/dom-fallback.js",
+        "content/overlay-styles.js",
+        "content/overlay.js",
+        "content/hud.js",
+        "content/review.js",
+        "content/autoplay.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

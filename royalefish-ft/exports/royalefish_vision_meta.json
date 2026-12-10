@@ -1,0 +1,13 @@
+{
+  "tau": 0.55,
+  "fp32_path": "d:\\Ai clash-chess\\royalefish-ft\\exports\\royalefish_vision_fp32.onnx",
+  "fp32_mb": 48.52,
+  "fp32_max_diff_act": 5.960464477539062e-07,
+  "fp32_max_diff_pos": 4.291534423828125e-06,
+  "fp32_cpu_ms": 17.2,
+  "int8_path": "d:\\Ai clash-chess\\royalefish-ft\\exports\\royalefish_vision_int8.onnx",
+  "int8_mb": 12.68,
+  "int8_cpu_ms": 15.28,
+  "int8_act_argmax_match": true,
+  "int8_pos_argmax_match": true
+}

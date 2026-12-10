@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroChess Autopost Studio</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" id="studioDot"></span>
+        <h1>AeroChess Autopost Studio</h1>
+        <span class="tag">Telegram + OpenAI</span>
+      </div>
+      <div class="status-line" id="globalStatus">Готово</div>
+    </header>
+
+    <main class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <section class="card">
+          <div class="card-title">1. Канал и OpenAI API</div>
+          <div class="two-col">
+            <div class="field">
+              <label for="channelUsername">Публичный канал (@username)</label>
+              <input type="text" id="channelUsername" placeholder="@aerochess_pro" />
+            </div>
+            <div class="field">
+              <label for="botUsername">Бот для переходов</label>
+              <input type="text" id="botUsername" placeholder="chess_aibot" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="ctaLabel">Кнопка под постом</label>
+              <input type="text" id="ctaLabel" placeholder="Забрать доступ в @chess_aibot" />
+            </div>
+            <div class="field">
+              <label for="ctaUrl">Ссылка кнопки</label>
+              <input type="text" id="ctaUrl" placeholder="https://t.me/chess_aibot?start=from_channel" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="openaiApiKey">OpenAI API Key</label>
+              <input type="password" id="openaiApiKey" placeholder="sk-..." />
+            </div>
+            <div class="field">
+              <label for="openaiModel">Модель</label>
+              <select id="openaiModel">
+                <option value="gpt-4o-mini">gpt-4o-mini (быстро и дёшево)</option>
+                <option value="gpt-4o">gpt-4o</option>
+                <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+                <option value="gpt-4.1">gpt-4.1</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="openaiBaseUrl">OpenAI Base URL (прокси / OpenRouter при необходимости)</label>
+            <input type="text" id="openaiBaseUrl" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnSaveConfig">Сохранить настройки</button>
+            <button type="button" class="btn" id="btnCheckChannel">Проверить права бота в канале</button>
+          </div>
+          <div class="note" id="channelCheckResult">После создания канала добавь @chess_aibot в администраторы канала и нажми «Проверить права бота».</div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">2. Генератор постов</div>
+          <div class="two-col">
+            <div class="field">
+              <label for="rubric">Рубрика</label>
+              <select id="rubric"></select>
+            </div>
+            <div class="field">
+              <label for="tone">Стиль подачи</label>
+              <select id="tone">
+                <option value="tiktok">TikTok-хук (коротко, цепляет)</option>
+                <option value="expert">Экспертный разбор</option>
+                <option value="short">Ультра-короткий (до 400 зн.)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="topic">Тема или заметка (необязательно)</label>
+            <input type="text" id="topic" placeholder="Например: разбор зевка ферзя на 1200 ELO или режим 0-DOM Side Panel" />
+          </div>
+          <div class="field">
+            <label for="imageUrl">Картинка / скриншот (URL, необязательно)</label>
+            <input type="text" id="imageUrl" placeholder="https://..." />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnGenAi">Сгенерировать через OpenAI</button>
+            <button type="button" class="btn" id="btnGenTemplate">Взять готовый шаблон</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">3. Редактор Telegram HTML</div>
+          <div class="toolbar">
+            <button type="button" class="tool-btn" data-wrap="b">Жирный &lt;b&gt;</button>
+            <button type="button" class="tool-btn" data-wrap="i">Курсив &lt;i&gt;</button>
+            <button type="button" class="tool-btn" data-wrap="blockquote">Цитата</button>
+            <button type="button" class="tool-btn" data-wrap="code">Код</button>
+          </div>
+          <textarea id="postText" rows="9" placeholder="Текст поста в формате Telegram HTML..."></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btnPublishAdmin">Тест в личку админу</button>
+            <button type="button" class="btn green" id="btnPublishChannel">Опубликовать в канал</button>
+          </div>
+          <div class="schedule-row">
+            <input type="datetime-local" id="scheduleAt" />
+            <button type="button" class="btn" id="btnAddQueue">В очередь по таймеру</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <section class="card">
+          <div class="card-title">Живое превью в Telegram</div>
+          <div class="tg-shell">
+            <div class="tg-channel-bar">
+              <span class="tg-avatar">A</span>
+              <div>
+                <div class="tg-ch-name" id="previewChannelName">@aerochess_pro</div>
+                <div class="tg-ch-sub">публичный канал</div>
+              </div>
+            </div>
+            <div class="tg-bubble">
+              <img id="previewImg" class="tg-photo" style="display:none" alt="preview" />
+              <div class="tg-msg" id="previewBody">Текст поста появится здесь…</div>
+              <div class="tg-time">21:00</div>
+            </div>
+            <div class="tg-cta" id="previewCta">Забрать доступ в @chess_aibot</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Автопилот (автогенерация и постинг)</div>
+          <div class="switch-line">
+            <label for="apEnabled">Включить автопилот по расписанию</label>
+            <input type="checkbox" id="apEnabled" />
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="apInterval">Интервал (часов)</label>
+              <input type="number" id="apInterval" min="1" max="168" value="12" />
+            </div>
+            <div class="field">
+              <label for="apRubric">Рубрика автопилота</label>
+              <select id="apRubric"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="apTopics">Пул тем для автопилота (по одной в строке)</label>
+            <textarea id="apTopics" rows="4"></textarea>
+          </div>
+          <button type="button" class="btn primary" id="btnSaveAutopilot">Сохранить автопилот</button>
+        </section>
+
+        <section class="card">
+          <div class="card-title">Очередь и последние публикации</div>
+          <div class="queue-list" id="queueList">Очередь пуста</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

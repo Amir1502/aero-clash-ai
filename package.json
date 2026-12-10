@@ -1,0 +1,26 @@
+{
+  "name": "aerochess-ai",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Chess.com & Lichess Chrome/Edge MV3 extension powered by local Stockfish 19 WASM with auto-play, move classification, opening book, coach, game review, and licensing.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "android:sync": "node scripts/sync-android-assets.mjs",
+    "test": "node tests/run-tests.mjs",
+    "release": "node scripts/package-release.mjs",
+    "server": "node server/license-server.js",
+    "bot": "node server/telegram-bot.js",
+    "studio": "node server/autopost-studio.js",
+    "mcp": "node server/mcp-aerochess.js",
+    "tg-auth": "node server/tg-auth.mjs",
+    "set-webhook": "node scripts/set-webhook.mjs",
+    "input-bridge": "node server/input-bridge.js",
+    "gen-key": "node server/cli-gen-key.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "stockfish": "^19.0.1",
+    "telegram": "^2.26.22",
+    "zod": "^4.6.7"
+  }
+}
