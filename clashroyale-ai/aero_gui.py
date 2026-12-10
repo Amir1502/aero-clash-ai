@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 import time
@@ -11,15 +12,23 @@ import webbrowser
 from pathlib import Path
 from tkinter import ttk
 
-import uvicorn
-from loguru import logger
-
 ROOT = Path(__file__).resolve().parent
 FT_ROOT = ROOT.parent / "royalefish-ft"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if str(FT_ROOT) not in sys.path:
     sys.path.insert(0, str(FT_ROOT))
+
+# Under pythonw.exe on Windows, sys.stdout and sys.stderr are None, which crashes loguru/uvicorn.
+if sys.stdout is None or sys.stderr is None:
+    _log_file = open(ROOT / "aero_gui.log", "a", encoding="utf-8", buffering=1)
+    if sys.stdout is None:
+        sys.stdout = _log_file
+    if sys.stderr is None:
+        sys.stderr = _log_file
+
+import uvicorn
+from loguru import logger
 
 from clashroyalebuildabot.api import EventHub, create_app
 from clashroyalebuildabot.bot.controller import BotController, BotStatus
@@ -604,7 +613,7 @@ class AeroClashDesktopApp:
 
     def _start_web_server(self) -> None:
         app = create_app(self.controller, self.hub, host="127.0.0.1")
-        cfg = uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="warning")
+        cfg = uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="warning", log_config=None)
         self._api_server = uvicorn.Server(cfg)
         self._api_thread = threading.Thread(target=self._api_server.run, daemon=True)
         self._api_thread.start()
