@@ -250,6 +250,31 @@ class PcWindowDevice:
         sx, sy, sw, sh = rect
         user32 = ctypes.windll.user32
         gdi32 = ctypes.windll.gdi32
+        if hasattr(gdi32.GetDIBits, "argtypes") and gdi32.GetDIBits.argtypes is None:
+            user32.GetDC.argtypes = [wt.HWND]
+            user32.GetDC.restype = wt.HDC
+            user32.ReleaseDC.argtypes = [wt.HWND, wt.HDC]
+            user32.ReleaseDC.restype = ctypes.c_int
+            gdi32.CreateCompatibleDC.argtypes = [wt.HDC]
+            gdi32.CreateCompatibleDC.restype = wt.HDC
+            gdi32.DeleteDC.argtypes = [wt.HDC]
+            gdi32.DeleteDC.restype = wt.BOOL
+            gdi32.CreateCompatibleBitmap.argtypes = [wt.HDC, ctypes.c_int, ctypes.c_int]
+            gdi32.CreateCompatibleBitmap.restype = wt.HBITMAP
+            gdi32.SelectObject.argtypes = [wt.HDC, wt.HGDIOBJ]
+            gdi32.SelectObject.restype = wt.HGDIOBJ
+            gdi32.DeleteObject.argtypes = [wt.HGDIOBJ]
+            gdi32.DeleteObject.restype = wt.BOOL
+            gdi32.BitBlt.argtypes = [
+                wt.HDC, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                wt.HDC, ctypes.c_int, ctypes.c_int, wt.DWORD,
+            ]
+            gdi32.BitBlt.restype = wt.BOOL
+            gdi32.GetDIBits.argtypes = [
+                wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT,
+                ctypes.c_void_p, ctypes.c_void_p, wt.UINT,
+            ]
+            gdi32.GetDIBits.restype = ctypes.c_int
         hwnd_dc = None
         mem_dc = None
         bmp = None
@@ -284,7 +309,7 @@ class PcWindowDevice:
                 bmp,
                 0,
                 sh,
-                buf.ctypes.data,
+                buf.ctypes.data_as(ctypes.c_void_p),
                 ctypes.byref(bmi),
                 _DIB_RGB_COLORS,
             )
