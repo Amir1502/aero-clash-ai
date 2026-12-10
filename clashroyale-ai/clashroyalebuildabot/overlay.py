@@ -30,11 +30,16 @@ from clashroyalebuildabot.game.state import State
 type Rect = tuple[int, int, int, int]
 
 _TRANSPARENT_HEX = "#010101"
+_TRANSPARENT_COLORREF = 0x00010101
 _GWL_EXSTYLE = -20
+_GA_ROOT = 2
 _WS_EX_LAYERED = 0x00080000
 _WS_EX_TRANSPARENT = 0x00000020
 _WS_EX_TOPMOST = 0x00000008
 _WS_EX_NOACTIVATE = 0x08000000
+_WS_EX_TOOLWINDOW = 0x00000080
+_LWA_COLORKEY = 0x00000001
+_WDA_EXCLUDEFROMCAPTURE = 0x00000011
 _VK_F8 = 0x77
 _VK_F9 = 0x78
 _VK_F10 = 0x79
@@ -58,6 +63,13 @@ def _tile_rect_display(tile_x: int, tile_y: int) -> tuple[float, float, float, f
 class DesktopOverlay:
     """Thread-safe click-through overlay window aligned to the playfield."""
 
+    _tk_host: object | None = None
+
+    @classmethod
+    def set_tk_host(cls, root: object | None) -> None:
+        """Attach overlays as Toplevels on an existing Tk mainloop (avoids 2nd Tk thread)."""
+        cls._tk_host = root
+
     def __init__(
         self,
         on_toggle_advisor: Callable[[], object] | None = None,
@@ -71,6 +83,7 @@ class DesktopOverlay:
         self._stop = threading.Event()
         self._visible = True
         self._thread: threading.Thread | None = None
+        self._hosted_win: object | None = None
 
         if sys.platform != "win32":
             logger.warning("DesktopOverlay is only supported on Windows.")
@@ -84,7 +97,15 @@ class DesktopOverlay:
             logger.warning(f"tkinter unavailable, overlay disabled: {e}")
             return
 
-        self._thread = threading.Thread(target=self._run_tk, daemon=True)
+        host = self._tk_host
+        if host is not None:
+            try:
+                host.after(0, lambda: self._create_overlay_window(host, is_toplevel=True))  # type: ignore[attr-defined]
+                return
+            except Exception as e:
+                logger.debug(f"Hosted Tk overlay fallback: {e}")
+
+        self._thread = threading.Thread(target=self._run_tk_standalone, daemon=True)
         self._thread.start()
 
     def update(self, snapshot: OverlaySnapshot) -> None:
@@ -98,34 +119,52 @@ class DesktopOverlay:
             self._thread.join(timeout=1.5)
 
     @staticmethod
-    def _make_click_through(hwnd: int) -> None:
+    def _make_click_through(widget_hwnd: int) -> None:
         user32 = ctypes.windll.user32
-        style = user32.GetWindowLongW(hwnd, _GWL_EXSTYLE)
+        top_hwnd = user32.GetAncestor(widget_hwnd, _GA_ROOT) or widget_hwnd
+        style = user32.GetWindowLongW(top_hwnd, _GWL_EXSTYLE)
         user32.SetWindowLongW(
-            hwnd,
+            top_hwnd,
             _GWL_EXSTYLE,
             style
             | _WS_EX_LAYERED
             | _WS_EX_TRANSPARENT
             | _WS_EX_TOPMOST
-            | _WS_EX_NOACTIVATE,
+            | _WS_EX_NOACTIVATE
+            | _WS_EX_TOOLWINDOW,
         )
+        # Enforce color-key transparency and hide overlay from BitBlt screen capture
+        user32.SetLayeredWindowAttributes(top_hwnd, _TRANSPARENT_COLORREF, 0, _LWA_COLORKEY)
+        try:
+            user32.SetWindowDisplayAffinity(top_hwnd, _WDA_EXCLUDEFROMCAPTURE)
+        except Exception:
+            pass
 
-    def _run_tk(self) -> None:
+    def _run_tk_standalone(self) -> None:
         tk = self._tk
         root = tk.Tk()
-        root.overrideredirect(True)
-        root.attributes("-topmost", True)
-        root.attributes("-transparentcolor", _TRANSPARENT_HEX)
-        root.configure(bg=_TRANSPARENT_HEX)
-        root.geometry("400x700+40+40")
+        self._create_overlay_window(root, is_toplevel=False)
+        try:
+            root.mainloop()
+        except Exception as e:
+            logger.debug(f"Overlay loop ended: {e}")
+
+    def _create_overlay_window(self, parent_or_root: object, is_toplevel: bool) -> None:
+        tk = self._tk
+        win = tk.Toplevel(parent_or_root) if is_toplevel else parent_or_root  # type: ignore[arg-type]
+        self._hosted_win = win
+        win.overrideredirect(True)  # type: ignore[attr-defined]
+        win.attributes("-topmost", True)  # type: ignore[attr-defined]
+        win.attributes("-transparentcolor", _TRANSPARENT_HEX)  # type: ignore[attr-defined]
+        win.configure(bg=_TRANSPARENT_HEX)  # type: ignore[attr-defined]
+        win.geometry("1x1+0+0")  # type: ignore[attr-defined]
 
         canvas = tk.Canvas(
-            root, bg=_TRANSPARENT_HEX, highlightthickness=0, bd=0
+            win, bg=_TRANSPARENT_HEX, highlightthickness=0, bd=0  # type: ignore[arg-type]
         )
         canvas.pack(fill=tk.BOTH, expand=True)
-        root.update_idletasks()
-        self._make_click_through(root.winfo_id())
+        win.update_idletasks()  # type: ignore[attr-defined]
+        self._make_click_through(win.winfo_id())  # type: ignore[attr-defined]
 
         prev_keys = {_VK_F8: False, _VK_F9: False, _VK_F10: False}
         last_geom = ""
@@ -133,7 +172,10 @@ class DesktopOverlay:
         def poll() -> None:
             nonlocal last_geom
             if self._stop.is_set():
-                root.destroy()
+                try:
+                    win.destroy()  # type: ignore[attr-defined]
+                except Exception:
+                    pass
                 return
 
             user32 = ctypes.windll.user32
@@ -145,9 +187,9 @@ class DesktopOverlay:
                     elif vk == _VK_F9:
                         self._visible = not self._visible
                         if self._visible:
-                            root.deiconify()
+                            win.deiconify()  # type: ignore[attr-defined]
                         else:
-                            root.withdraw()
+                            win.withdraw()  # type: ignore[attr-defined]
                     elif vk == _VK_F10 and self._on_toggle_pause is not None:
                         self._on_toggle_pause()
                 prev_keys[vk] = down
@@ -163,17 +205,13 @@ class DesktopOverlay:
                     vx, vy, vw, vh = snap.viewport
                     geom = f"{max(1, vw)}x{max(1, vh)}+{vx}+{vy}"
                     if geom != last_geom:
-                        root.geometry(geom)
+                        win.geometry(geom)  # type: ignore[attr-defined]
                         last_geom = geom
-                self._redraw(canvas, snap, root.winfo_width(), root.winfo_height())
+                self._redraw(canvas, snap, win.winfo_width(), win.winfo_height())  # type: ignore[attr-defined]
 
-            root.after(60, poll)
+            win.after(60, poll)  # type: ignore[attr-defined]
 
-        root.after(60, poll)
-        try:
-            root.mainloop()
-        except Exception as e:
-            logger.debug(f"Overlay loop ended: {e}")
+        win.after(60, poll)  # type: ignore[attr-defined]
 
     def _redraw(
         self, canvas: object, snap: OverlaySnapshot, w: int, h: int

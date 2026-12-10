@@ -33,6 +33,7 @@ from loguru import logger
 from clashroyalebuildabot.api import EventHub, create_app
 from clashroyalebuildabot.bot.controller import BotController, BotStatus
 from clashroyalebuildabot.config import load_config
+from clashroyalebuildabot.overlay import DesktopOverlay
 from clashroyalebuildabot.pc_window import PcWindowDevice
 from clashroyalebuildabot.utils.logger import follow_log_level
 
@@ -138,10 +139,17 @@ def save_gui_settings(data: dict) -> None:
 class AeroClashDesktopApp:
     def __init__(self, check_mode: bool = False) -> None:
         self.check_mode = check_mode
+        try:
+            from clashroyalebuildabot.pc_window import enable_dpi_awareness
+
+            enable_dpi_awareness()
+        except Exception:
+            pass
         self.root = tk.Tk()
         if check_mode:
             self.root.withdraw()
         self.root.title("AeroClash AI — ПК Лаунчер (RoyaleFish 12.67M)")
+        DesktopOverlay.set_tk_host(self.root)
         self.root.geometry("620x790")
         self.root.minsize(560, 720)
         self.root.configure(bg=BG_ROOT)
@@ -620,6 +628,7 @@ class AeroClashDesktopApp:
 
     def _on_close(self) -> None:
         self._closed = True
+        DesktopOverlay.set_tk_host(None)
         try:
             if self.controller.is_running:
                 self.controller.stop(wait=False)
