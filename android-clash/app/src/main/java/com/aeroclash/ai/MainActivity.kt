@@ -33,6 +33,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var coordinator: ClashCoordinator
     private var suppressEvents = false
 
+    private val presetButtons = ArrayList<Pair<Button, List<String>>>()
+
     private val captureLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { res ->
@@ -114,6 +116,12 @@ class MainActivity : AppCompatActivity() {
             coordinator.updateSettings { it.copy(advisorOnly = advisor) }
         }
 
+        binding.rgEngine.setOnCheckedChangeListener { _, checkedId ->
+            if (suppressEvents) return@setOnCheckedChangeListener
+            val neural = checkedId == R.id.rbNeural
+            coordinator.updateSettings { it.copy(useNeuralPolicy = neural) }
+        }
+
         binding.cbUnitBoxes.setOnCheckedChangeListener { _, isChecked ->
             if (suppressEvents) return@setOnCheckedChangeListener
             coordinator.updateSettings { it.copy(showUnitBoxes = isChecked) }
@@ -134,22 +142,44 @@ class MainActivity : AppCompatActivity() {
                 text = label
                 isAllCaps = false
                 textSize = 12f
-                setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.bg_input))
+                setBackgroundResource(R.drawable.bg_chip)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+                setPadding(28, 12, 28, 12)
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { marginEnd = 16 }
+                ).apply { marginEnd = 14 }
                 layoutParams = lp
                 setOnClickListener {
                     coordinator.updateSettings { it.copy(deck = deck) }
                     toast("Колода: $label")
                 }
             }
+            presetButtons.add(b to deck)
             binding.llPresets.addView(b)
         }
 
         binding.btnPickDeck.setOnClickListener { showDeckPicker() }
+
+        binding.sbPlayThreshold.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val thr = (10 + progress) / 100f
+                coordinator.updateSettings { it.copy(playThreshold = thr) }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
+
+        binding.sbAutoDelay.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val ms = 700L + progress * 100L
+                coordinator.updateSettings { it.copy(autoDelayMs = ms) }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar?) = Unit
+        })
 
         binding.sbVerticalOffset.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -168,14 +198,29 @@ class MainActivity : AppCompatActivity() {
                 suppressEvents = true
                 binding.rbAdvisor.isChecked = cfg.advisorOnly
                 binding.rbAuto.isChecked = !cfg.advisorOnly
+                binding.rbNeural.isChecked = cfg.useNeuralPolicy
+                binding.rbHeuristic.isChecked = !cfg.useNeuralPolicy
                 binding.cbUnitBoxes.isChecked = cfg.showUnitBoxes
                 binding.cbDebugZones.isChecked = cfg.showDebugZones
+
+                val thrPct = (cfg.playThreshold * 100).toInt().coerceIn(10, 40)
+                binding.tvTempoLabel.text = "Порог хода ИИ (темп): $thrPct% (при 10 эл. ходит всегда)"
+                binding.sbPlayThreshold.progress = (thrPct - 10).coerceIn(0, 30)
+
+                val delaySec = String.format(java.util.Locale.US, "%.2f", cfg.autoDelayMs / 1000f)
+                binding.tvDelayLabel.text = "Интервал автохода: $delaySec с"
+                binding.sbAutoDelay.progress = ((cfg.autoDelayMs - 700L) / 100L).toInt().coerceIn(0, 13)
+
                 val pct = (cfg.verticalOffsetRatio * 100).toInt()
                 binding.tvCalibLabel.text = "Сдвиг экрана по вертикали: ${pct}%"
                 binding.sbVerticalOffset.progress = (pct + 8).coerceIn(0, 16)
                 val byName = coordinator.allCardsCatalog.associateBy { it.name }
                 binding.tvDeckSummary.text = cfg.deck.joinToString(" • ") {
                     byName[it]?.displayNameRu ?: it
+                }
+                for ((btn, pDeck) in presetButtons) {
+                    val active = pDeck == cfg.deck
+                    btn.setBackgroundResource(if (active) R.drawable.bg_chip_active else R.drawable.bg_chip)
                 }
                 suppressEvents = false
             }
@@ -207,10 +252,16 @@ class MainActivity : AppCompatActivity() {
     private fun refreshPermissions() {
         val ovOk = Settings.canDrawOverlays(this)
         binding.tvPermOverlay.text = if (ovOk) "Поверх окон: включено ✓" else "Поверх окон: нужно включить"
+        binding.tvPermOverlay.setTextColor(
+            ContextCompat.getColor(this, if (ovOk) R.color.accent_green else R.color.accent_amber)
+        )
         binding.btnPermOverlay.visibility = if (ovOk) View.GONE else View.VISIBLE
 
         val acOk = AutoPlayAccessibilityService.instance != null
         binding.tvPermAccess.text = if (acOk) "Спец. возможности: включены ✓" else "Спец. возможности (для Авто): выкл"
+        binding.tvPermAccess.setTextColor(
+            ContextCompat.getColor(this, if (acOk) R.color.accent_green else R.color.text_secondary)
+        )
     }
 
     private fun openOverlaySettings() {

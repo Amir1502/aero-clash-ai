@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -19,8 +19,8 @@
             android:paddingBottom="14dp">
 
             <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 android:contentDescription="@string/app_name"
                 android:src="@mipmap/ic_launcher_round" />
 
@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Нейросеть прямо на телефоне • без ПК"
+                    android:text="RoyaleFish 12.7M ONNX • на телефоне без ПК"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -51,7 +51,7 @@
                 android:id="@+id/tvStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
+                android:background="@drawable/bg_chip"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
                 android:text="Готов"
@@ -64,10 +64,11 @@
             android:id="@+id/btnLaunch"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:backgroundTint="@color/accent_green"
+            android:background="@drawable/bg_button_primary"
+            android:backgroundTint="@null"
             android:text="Запустить поверх Clash Royale"
             android:textAllCaps="false"
-            android:textColor="#06120B"
+            android:textColor="#041209"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -93,7 +94,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Режим работы"
+                android:text="Режим и мозги ИИ"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -102,22 +103,50 @@
                 android:id="@+id/rgMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
 
                 <RadioButton
                     android:id="@+id/rbAdvisor"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:checked="true"
-                    android:text="Подсказки (стрелки на экране без кликов)"
+                    android:text="Подсказки"
                     android:textColor="@color/text_primary" />
 
                 <RadioButton
                     android:id="@+id/rbAuto"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Автоигра (сам ставит карты)"
+                    android:layout_weight="1"
+                    android:text="Автоигра"
                     android:textColor="@color/text_primary" />
+            </RadioGroup>
+
+            <RadioGroup
+                android:id="@+id/rgEngine"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbNeural"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:checked="true"
+                    android:text="RoyaleFish 12.7M"
+                    android:textColor="@color/accent_cyan" />
+
+                <RadioButton
+                    android:id="@+id/rbHeuristic"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Эвристика"
+                    android:textColor="@color/text_secondary" />
             </RadioGroup>
 
             <CheckBox
@@ -157,6 +186,74 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="Тюнинг ИИ и экрана"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTempoLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Порог хода ИИ (темп): 25% (выше — осторожнее)"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <SeekBar
+                android:id="@+id/sbPlayThreshold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:max="30"
+                android:progress="15" />
+
+            <TextView
+                android:id="@+id/tvDelayLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Интервал автохода: 0.95 с"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <SeekBar
+                android:id="@+id/sbAutoDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:max="13"
+                android:progress="2" />
+
+            <TextView
+                android:id="@+id/tvCalibLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Сдвиг экрана по вертикали: 0%"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <SeekBar
+                android:id="@+id/sbVerticalOffset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:max="16"
+                android:progress="8" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="Разрешения"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
@@ -181,8 +278,9 @@
                 <Button
                     android:id="@+id/btnPermOverlay"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:backgroundTint="@color/bg_input"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_chip"
+                    android:backgroundTint="@null"
                     android:text="Включить"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_cyan"
@@ -208,8 +306,9 @@
                 <Button
                     android:id="@+id/btnPermAccess"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:backgroundTint="@color/bg_input"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_chip"
+                    android:backgroundTint="@null"
                     android:text="Открыть"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_cyan"
@@ -244,7 +343,7 @@
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -258,36 +357,12 @@
                 android:id="@+id/btnPickDeck"
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:backgroundTint="@color/bg_input"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_chip"
+                android:backgroundTint="@null"
                 android:text="Выбрать карты вручную (8 из 121)"
                 android:textAllCaps="false"
                 android:textColor="@color/accent_cyan" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:id="@+id/tvCalibLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Сдвиг экрана по вертикали: 0%"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <SeekBar
-                android:id="@+id/sbVerticalOffset"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:max="16"
-                android:progress="8" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -165,8 +165,10 @@ data class AppSettings(
     val showOverlay: Boolean = true,
     val showUnitBoxes: Boolean = true,
     val showDebugZones: Boolean = false,
-    val autoDelayMs: Long = 1300L,
+    val autoDelayMs: Long = 950L,
     val verticalOffsetRatio: Float = 0f, // -0.08..+0.08 of screen height
+    val playThreshold: Float = 0.25f,    // 0.10..0.40 wait gate threshold
+    val useNeuralPolicy: Boolean = true, // true = RoyaleFish 12.7M, false = heuristic
 )
 
 data class ViewportRect(

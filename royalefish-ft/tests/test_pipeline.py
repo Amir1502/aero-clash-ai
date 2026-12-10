@@ -166,7 +166,7 @@ def test_checkpoint_onnx_and_policy_end_to_end():
     net, tau = load_model(str(ckpt), device="cpu")
     assert 0.1 < tau < 0.9
 
-    policy_fp32 = RoyaleFishPolicy(onnx_path=fp32, tau=0.0)  # force play when affordable
+    policy_fp32 = RoyaleFishPolicy(onnx_path=fp32, tau=0.55)  # even with high tau, elixir=10 must never leak
     assert policy_fp32.choose(_make_mock_state(elixir=0)) is None
 
     play = policy_fp32.choose(_make_mock_state(elixir=10))

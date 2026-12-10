@@ -54,8 +54,10 @@ class ClashCoordinator private constructor(context: Context) {
             showOverlay = prefs.getBoolean("showOverlay", true),
             showUnitBoxes = prefs.getBoolean("showUnitBoxes", true),
             showDebugZones = prefs.getBoolean("showDebugZones", false),
-            autoDelayMs = prefs.getLong("autoDelayMs", 1300L),
+            autoDelayMs = prefs.getLong("autoDelayMs", 950L),
             verticalOffsetRatio = prefs.getFloat("verticalOffsetRatio", 0f),
+            playThreshold = prefs.getFloat("playThreshold", 0.25f).coerceIn(0.10f, 0.40f),
+            useNeuralPolicy = prefs.getBoolean("useNeuralPolicy", true),
         )
     }
 
@@ -68,6 +70,8 @@ class ClashCoordinator private constructor(context: Context) {
             .putBoolean("showDebugZones", cfg.showDebugZones)
             .putLong("autoDelayMs", cfg.autoDelayMs)
             .putFloat("verticalOffsetRatio", cfg.verticalOffsetRatio)
+            .putFloat("playThreshold", cfg.playThreshold)
+            .putBoolean("useNeuralPolicy", cfg.useNeuralPolicy)
             .apply()
     }
 

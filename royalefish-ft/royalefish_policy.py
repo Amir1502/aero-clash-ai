@@ -55,14 +55,7 @@ class RoyaleFishPolicy:
             onnx_path = int8_cand if int8_cand.is_file() else fp32_cand
 
         if tau is None:
-            meta_cand = _FT_ROOT / "exports" / "royalefish_vision_meta.json"
-            if meta_cand.is_file():
-                try:
-                    tau = float(json.loads(meta_cand.read_text(encoding="utf-8")).get("tau", 0.55))
-                except Exception:
-                    tau = 0.55
-            else:
-                tau = 0.55
+            tau = 0.25
 
         self.onnx_path = Path(onnx_path)
         self.tau = float(tau)
@@ -168,7 +161,17 @@ class RoyaleFishPolicy:
 
         probs = _softmax(masked_lg)
         p_play = float(np.sum(probs[1:]))
-        if p_play < self.tau:
+        has_threat = any(e.position.tile_y <= 15 for e in getattr(state, "enemies", ()))
+        if getattr(state, "elixir", 0) >= 10:
+            eff_tau = 0.0
+        elif has_threat:
+            eff_tau = min(self.tau, 0.12)
+        elif getattr(state, "elixir", 0) >= 9:
+            eff_tau = min(self.tau, 0.16)
+        else:
+            eff_tau = self.tau
+
+        if p_play < eff_tau:
             return None
 
         best_slot = max(affordable_slots, key=lambda s: float(masked_lg[1 + s]))

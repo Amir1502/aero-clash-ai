@@ -80,14 +80,16 @@ class OverlayService : Service() {
                 pillStatus?.text = when {
                     hidden -> "СКРЫТО"
                     snap.errorText != null -> "● ОШИБКА"
-                    snap.inBattle -> "● БОЙ · ${snap.elixir} эл."
+                    snap.inBattle -> "● БОЙ · ${snap.elixir} эл. · ${snap.inferenceMs}мс"
                     else -> "● ${snap.statusText.uppercase()}"
                 }
                 pillStatus?.setTextColor(Color.parseColor(borderHex))
 
+                val needAccess = !coordinator.settings.value.advisorOnly && AutoPlayAccessibilityService.instance == null
                 pillAdvice?.text = when {
                     hidden -> "Нажми «Показать», чтобы вернуть стрелки"
                     snap.errorText != null -> snap.errorText
+                    needAccess -> "Включи «AeroClash AI Автоход» в Спец. возможностях!"
                     else -> snap.hintText
                 }
                 pillAdvice?.setTextColor(

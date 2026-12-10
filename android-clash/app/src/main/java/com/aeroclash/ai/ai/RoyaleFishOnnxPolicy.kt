@@ -79,7 +79,7 @@ class RoyaleFishOnnxPolicy(
         lastOwnKey = ""
     }
 
-    fun decide(state: BattleSnapshot): ClashPolicy.PolicyDecision {
+    fun decide(state: BattleSnapshot, baseTau: Float = 0.25f): ClashPolicy.PolicyDecision {
         if (!state.inBattle) {
             return ClashPolicy.PolicyDecision(null, "Открой бой в Clash Royale")
         }
@@ -108,7 +108,7 @@ class RoyaleFishOnnxPolicy(
         }
 
         return try {
-            runOnnx(state, affordable, tick, elixirRate)
+            runOnnx(state, affordable, tick, elixirRate, baseTau)
         } catch (_: Throwable) {
             ClashPolicy.decide(state)
         }
@@ -119,6 +119,7 @@ class RoyaleFishOnnxPolicy(
         affordable: List<Pair<Int, CardInfo>>,
         tick: Int,
         elixirRate: Int,
+        baseTau: Float,
     ): ClashPolicy.PolicyDecision {
         val rows = ArrayList<FloatArray>(6 + state.allies.size + state.enemies.size)
         for ((vid, mine, x, y) in STANDARD_TOWERS) {
@@ -237,8 +238,16 @@ class RoyaleFishOnnxPolicy(
         val sumExp = expVals.sum()
         val pPlay = (expVals[1] + expVals[2] + expVals[3] + expVals[4]) / sumExp
 
-        if (pPlay < tau) {
-            return ClashPolicy.PolicyDecision(null, "RoyaleFish: жду момент (${state.elixir}/10)")
+        val hasThreat = state.enemies.any { it.tileY <= 15 }
+        val effectiveTau = when {
+            state.elixir >= 10 -> 0.0f
+            hasThreat -> minOf(baseTau, 0.12f)
+            state.elixir >= 9 -> minOf(baseTau, 0.16f)
+            else -> baseTau
+        }
+
+        if (pPlay < effectiveTau) {
+            return ClashPolicy.PolicyDecision(null, "Жду (${(pPlay * 100).toInt()}%) · ${state.elixir}/10")
         }
 
         val bestSlot = affordable.maxByOrNull { masked[1 + it.first] }?.first ?: return ClashPolicy.decide(state)
@@ -282,7 +291,7 @@ class RoyaleFishOnnxPolicy(
         )
         return ClashPolicy.PolicyDecision(
             play,
-            "RF 12.7M: ${chosenCard.displayNameRu} → ($bestX, $bestY)",
+            "${chosenCard.displayNameRu} → ($bestX, $bestY) · ${(pPlay * 100).toInt()}%",
         )
     }
 

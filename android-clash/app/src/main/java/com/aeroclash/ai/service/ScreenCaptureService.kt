@@ -208,7 +208,8 @@ class ScreenCaptureService : Service() {
                     )
                     if (cropped !== scaled) cropped.recycle()
 
-                    val snap = det.analyzeBitmap(scaled)
+                    val cfg = coordinator.settings.value
+                    val snap = det.analyzeBitmap(scaled, cfg.playThreshold, cfg.useNeuralPolicy)
                     scaled.recycle()
 
                     val topTrimScreen = (topTrimCap * screenH / capH)

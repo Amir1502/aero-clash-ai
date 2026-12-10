@@ -113,7 +113,11 @@ class OnnxClashDetector(
         return ClashConstants.DEFAULT_DECK.mapNotNull { catalog.cardsByName[it] }
     }
 
-    fun analyzeBitmap(bitmap368x652: Bitmap): BattleSnapshot {
+    fun analyzeBitmap(
+        bitmap368x652: Bitmap,
+        playThreshold: Float = 0.25f,
+        useNeuralPolicy: Boolean = true,
+    ): BattleSnapshot {
         val t0 = System.currentTimeMillis()
         val rgb = bitmapToRgbBytes(bitmap368x652)
 
@@ -211,7 +215,11 @@ class OnnxClashDetector(
             elixirBarDetected = bar.found,
             inferenceMs = System.currentTimeMillis() - t0,
         )
-        val decision = royaleFishPolicy.decide(baseSnap)
+        val decision = if (useNeuralPolicy) {
+            royaleFishPolicy.decide(baseSnap, playThreshold)
+        } else {
+            ClashPolicy.decide(baseSnap)
+        }
         return baseSnap.copy(
             recommended = decision.play,
             hintText = decision.hintText,
