@@ -18,10 +18,10 @@ from clashroyalebuildabot.cli import run as cli_run
 from clashroyalebuildabot.config import load_config
 
 
-def _build_royalefish_policy():
+def _build_royalefish_policy(tau: float = 0.25):
     from royalefish_policy import RoyaleFishPolicy
 
-    return RoyaleFishPolicy()
+    return RoyaleFishPolicy(tau=tau)
 
 
 def _run_self_test() -> int:
@@ -65,6 +65,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="AeroClash PC Launcher (RoyaleFish 12.67M ONNX)")
     ap.add_argument("--mode", choices=("auto", "advisor", "adb"), default="auto")
     ap.add_argument("--policy", choices=("royalefish", "heuristic"), default="royalefish")
+    ap.add_argument("--tau", type=float, default=0.25)
+    ap.add_argument("--deck", default="")
     ap.add_argument("--window-title", default="Clash Royale")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
@@ -76,6 +78,10 @@ def main() -> int:
         return _run_self_test()
 
     config = load_config()
+    if args.deck:
+        cards = [c.strip() for c in args.deck.split(",") if c.strip()]
+        if len(cards) == 8:
+            config.bot.deck = cards
     if args.mode == "auto":
         config.adb.backend = "pc_window"
         config.adb.window_title = args.window_title
@@ -91,7 +97,7 @@ def main() -> int:
         config.bot.advisor_only = False
         config.visuals.desktop_overlay = False
 
-    policy = _build_royalefish_policy() if args.policy == "royalefish" else None
+    policy = _build_royalefish_policy(tau=args.tau) if args.policy == "royalefish" else None
     cli_run(
         config,
         host=args.host,

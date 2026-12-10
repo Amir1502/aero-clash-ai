@@ -1,5 +1,3 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
-".venv\Scripts\python.exe" "launch_aero.py" --mode auto --policy royalefish
-pause
+start "" ".venv\Scripts\pythonw.exe" "aero_gui.py"
