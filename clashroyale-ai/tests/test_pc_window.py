@@ -88,6 +88,7 @@ def test_compute_playfield_rect_pillarboxed_16_9() -> None:
     assert abs(vx - 655) <= 2
     assert vy == 0
     assert abs(vw - 610) <= 2
+    assert vh == 1080
 
 
 def test_compute_playfield_rect_ignores_gpg_sidebar() -> None:
@@ -98,7 +99,7 @@ def test_compute_playfield_rect_ignores_gpg_sidebar() -> None:
     assert abs(vx - 40) <= 2
     assert vy == 0
     assert abs(vw - 580) <= 2
-    assert vh == 1080
+    assert vh == 1028
 
 
 def test_compute_playfield_rect_native_portrait() -> None:
