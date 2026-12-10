@@ -576,7 +576,7 @@ class AeroClashDesktopApp:
 
     def _on_start_stop(self) -> None:
         if self.controller.is_running:
-            self.controller.stop(wait=False)
+            self.controller.stop()
             self._append_log("Останавливаю бота...")
             return
         try:
@@ -631,7 +631,7 @@ class AeroClashDesktopApp:
         DesktopOverlay.set_tk_host(None)
         try:
             if self.controller.is_running:
-                self.controller.stop(wait=False)
+                self.controller.stop()
             if self._api_server is not None:
                 self._api_server.should_exit = True
         except Exception:

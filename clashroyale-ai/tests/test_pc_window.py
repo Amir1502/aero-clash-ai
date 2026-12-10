@@ -88,6 +88,16 @@ def test_compute_playfield_rect_pillarboxed_16_9() -> None:
     assert abs(vx - 655) <= 2
     assert vy == 0
     assert abs(vw - 610) <= 2
+
+
+def test_compute_playfield_rect_ignores_gpg_sidebar() -> None:
+    # 620x1028 window with a 40px dark-gray Google Play Games sidebar (~35) on the left
+    frame = np.full((1028, 620, 3), 35, dtype=np.uint8)
+    frame[:, 40:620, :] = 140
+    vx, vy, vw, vh = compute_playfield_rect(frame)
+    assert abs(vx - 40) <= 2
+    assert vy == 0
+    assert abs(vw - 580) <= 2
     assert vh == 1080
 
 

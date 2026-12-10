@@ -100,15 +100,25 @@ def compute_playfield_rect(frame_rgb: np.ndarray) -> Rect:
         raise ValueError("frame_rgb must be a non-empty HxWxC image.")
 
     h, w = frame_rgb.shape[:2]
-    mask = frame_rgb.max(axis=2) > 12
-    row_active = np.where(mask.mean(axis=1) > 0.05)[0]
-    col_active = np.where(mask.mean(axis=0) > 0.05)[0]
+    vmax = frame_rgb.max(axis=2)
+    # Exclude both black letterbox bars and Google Play Games dark gray sidebar (~RGB 25..42)
+    col_p90 = np.percentile(vmax, 90, axis=0)
+    row_p90 = np.percentile(vmax, 90, axis=1)
+    bright_cols = np.where(col_p90 > 55)[0]
+    bright_rows = np.where(row_p90 > 55)[0]
 
-    if len(row_active) > 0 and len(col_active) > 0:
-        cy0, cy1 = int(row_active[0]), int(row_active[-1]) + 1
-        cx0, cx1 = int(col_active[0]), int(col_active[-1]) + 1
+    if len(bright_rows) > 0 and len(bright_cols) > 0 and (bright_cols[-1] - bright_cols[0] + 1) >= w * 0.4:
+        cy0, cy1 = int(bright_rows[0]), int(bright_rows[-1]) + 1
+        cx0, cx1 = int(bright_cols[0]), int(bright_cols[-1]) + 1
     else:
-        cx0, cy0, cx1, cy1 = 0, 0, w, h
+        mask = vmax > 12
+        row_active = np.where(mask.mean(axis=1) > 0.05)[0]
+        col_active = np.where(mask.mean(axis=0) > 0.05)[0]
+        if len(row_active) > 0 and len(col_active) > 0:
+            cy0, cy1 = int(row_active[0]), int(row_active[-1]) + 1
+            cx0, cx1 = int(col_active[0]), int(col_active[-1]) + 1
+        else:
+            cx0, cy0, cx1, cy1 = 0, 0, w, h
 
     cw = max(1, cx1 - cx0)
     ch = max(1, cy1 - cy0)
