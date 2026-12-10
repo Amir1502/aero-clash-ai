@@ -145,7 +145,7 @@ CARD_RU: dict[str, str] = {
 def load_gui_settings() -> dict:
     defaults = {
         "mode": "auto",
-        "engine": "royalefish",
+        "engine": "lookahead",
         "tau": 0.25,
         "window_title": "Clash Royale",
         "overlay": True,
@@ -381,6 +381,7 @@ class AeroClashDesktopApp:
         e_row = tk.Frame(mode_card, bg=BG_CARD)
         e_row.pack(fill="x", pady=(2, 4))
         for val, text, col in (
+            ("lookahead", "ClashRoyaleAi C++ (Lookahead 6s)", ACCENT_GREEN),
             ("royalefish", "RoyaleFish 12.7M (ONNX)", ACCENT_CYAN),
             ("heuristic", "Классическая эвристика", TEXT_SECONDARY),
         ):
@@ -590,7 +591,12 @@ class AeroClashDesktopApp:
         self.root.after(1500, self._poll_window)
 
     def _build_policy(self):
-        if self.var_engine.get() == "royalefish":
+        eng = self.var_engine.get()
+        if eng == "lookahead":
+            from clashroyalebuildabot.bot.lookahead_policy import LookaheadPolicy
+
+            return LookaheadPolicy(deck_names=list(self.cfg_data["deck"]), horizon_ticks=60)
+        if eng == "royalefish":
             from royalefish_policy import RoyaleFishPolicy
 
             return RoyaleFishPolicy(tau=float(self.var_tau.get()))
