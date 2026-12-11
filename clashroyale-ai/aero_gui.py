@@ -382,6 +382,7 @@ class AeroClashDesktopApp:
         e_row.pack(fill="x", pady=(2, 4))
         for val, text, col in (
             ("lookahead", "ClashRoyaleAi C++ (Lookahead 6s)", ACCENT_GREEN),
+            ("ppo_hog26", "PPO + Lookahead (Hog 2.6)", ACCENT_AMBER),
             ("royalefish", "RoyaleFish 12.7M (ONNX)", ACCENT_CYAN),
             ("heuristic", "Классическая эвристика", TEXT_SECONDARY),
         ):
@@ -596,6 +597,10 @@ class AeroClashDesktopApp:
             from clashroyalebuildabot.bot.lookahead_policy import LookaheadPolicy
 
             return LookaheadPolicy(deck_names=list(self.cfg_data["deck"]), horizon_ticks=60)
+        if eng == "ppo_hog26":
+            from clashroyalebuildabot.bot.ppo_hog26_policy import PpoHog26Policy
+
+            return PpoHog26Policy()
         if eng == "royalefish":
             from royalefish_policy import RoyaleFishPolicy
 
