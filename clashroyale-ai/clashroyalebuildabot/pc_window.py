@@ -192,7 +192,7 @@ class PcWindowDevice:
         user32 = ctypes.windll.user32
         queries = [title_query.strip().lower()]
         if queries[0] == "clash royale":
-            queries.append("google play games")
+            queries.extend(["google play games", "mumu"])
 
         candidates: list[tuple[int, int, int]] = []
         enum_proc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
