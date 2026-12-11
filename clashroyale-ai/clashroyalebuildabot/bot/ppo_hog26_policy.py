@@ -42,7 +42,7 @@ class PpoHog26Policy:
     def __init__(
         self,
         ckpt_path: str | Path | None = None,
-        use_search: bool = True,
+        use_search: bool = False,
         deadline_ms: float = 120.0,
         horizon_sec: int = 4,
     ) -> None:
@@ -72,6 +72,7 @@ class PpoHog26Policy:
         self._cx = torch.zeros(1, self.net.lstm.hidden_size, device=self.device)
         self._last_time_left: float | None = None
         self._last_overtime: bool = False
+        self._last_lstm_tick: int | None = None
         self._noted_opp_cards: set[int] = set()
         logger.info(
             f"PpoHog26Policy loaded {self.ckpt_path.name} "
@@ -81,16 +82,17 @@ class PpoHog26Policy:
     def _reset_match_state(self) -> None:
         self._hx.zero_()
         self._cx.zero_()
+        self._last_lstm_tick = None
         self._noted_opp_cards.clear()
 
-    def _sync_tick(self, env: Any, state: State) -> None:
+    def _sync_tick(self, env: Any, state: State) -> int | None:
         timer = getattr(state, "timer", None)
         if timer is None:
-            return
+            return None
         t_left = getattr(timer, "time_left", math.inf)
         overtime = bool(getattr(timer, "overtime", False))
         if not isinstance(t_left, (int, float)) or not math.isfinite(t_left):
-            return
+            return None
 
         # Reset LSTM/cycle tracking when a new match starts (clock jumped back up).
         if (
@@ -111,7 +113,9 @@ class PpoHog26Policy:
             tick = int(round((180.0 + max(0.0, 120.0 - float(t_left))) * 10.0))
         else:
             tick = int(round(max(0.0, 180.0 - float(t_left)) * 10.0))
-        env.set_current_tick(max(0, min(3600, tick)))
+        tick = max(0, min(3600, tick))
+        env.set_current_tick(tick)
+        return tick
 
     def _sync_towers(self, env: Any, state: State) -> None:
         towers = getattr(state, "towers", None)
@@ -131,9 +135,10 @@ class PpoHog26Policy:
             hp = getattr(tower, "hp", math.inf)
             if hp == 0:
                 env.destroy_tower(team, slot)
-            elif isinstance(hp, (int, float)) and math.isfinite(hp) and 0.0 < hp <= 1.0:
+            elif isinstance(hp, (int, float)) and math.isfinite(hp) and hp > 0.0:
                 max_hp = float(env.get_tower_max_hp(team, slot))
-                env.set_tower_hp(team, slot, max(1.0, float(hp) * max_hp))
+                scaled = float(hp) * max_hp if hp <= 1.0 else float(hp)
+                env.set_tower_hp(team, slot, min(max_hp, max(1.0, scaled)))
 
     def _sync_hand(self, env: Any, state: State) -> list[int]:
         used: set[int] = set()
@@ -188,7 +193,7 @@ class PpoHog26Policy:
         env = self._cr.ClashRoyaleEnv(_HOG26_IDS, _DEFAULT_OPP_DECK, max_ticks=3600)
         env.seed(0)
         self._sync_hand(env, state)
-        self._sync_tick(env, state)
+        cur_tick = self._sync_tick(env, state)
         env.set_elixir_for_team(0, float(elixir))
         env.set_elixir_for_team(1, min(10.0, max(4.0, float(elixir))))
         self._sync_towers(env, state)
@@ -204,7 +209,15 @@ class PpoHog26Policy:
             cl, _, _, _, (hx_next, cx_next) = self.net.step_lstm_and_card(
                 feats, (self._hx, self._cx), card_mask=cm
             )
-            self._hx, self._cx = hx_next, cx_next
+            # Training runs at 1 Hz (10 ticks/step); only advance LSTM at ~1 Hz.
+            if (
+                cur_tick is None
+                or self._last_lstm_tick is None
+                or (cur_tick - self._last_lstm_tick) >= 8
+            ):
+                self._hx, self._cx = hx_next, cx_next
+                if cur_tick is not None:
+                    self._last_lstm_tick = cur_tick
 
             slot = int(cl.argmax(1).item())
             if slot < HAND_SIZE:
