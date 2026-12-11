@@ -185,3 +185,16 @@ def test_visualizer_renders_recommended_hint(
     assert len(frames) == 1
     assert frames[0].shape == (652, 368, 3)
     assert frames[0].sum() > 0
+
+
+def test_compute_playfield_rect_strips_mumu_top_toolbar() -> None:
+    # 540x996 window: 39px MuMu dark top toolbar (p50=34 with bright icons p90>120)
+    # sitting above a full 540x957 (~9:16) Clash Royale playfield flush with bottom.
+    frame = np.full((996, 540, 3), 130, dtype=np.uint8)
+    frame[:39, :, :] = 34
+    frame[10:22, 20:140, :] = 180  # tab icons inside dark toolbar
+    vx, vy, vw, vh = compute_playfield_rect(frame)
+    assert vx == 0
+    assert vw == 540
+    assert 37 <= vy <= 41
+    assert vy + vh == 996

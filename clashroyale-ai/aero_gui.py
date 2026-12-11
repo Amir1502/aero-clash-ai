@@ -4,13 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
-import tkinter as tk
 import webbrowser
 from pathlib import Path
-from tkinter import ttk
 
 ROOT = Path(__file__).resolve().parent
 
@@ -32,7 +31,6 @@ def _ensure_venv() -> None:
             return
     except OSError:
         return
-    import subprocess
 
     env = os.environ.copy()
     env["AERO_VENV_REEXEC"] = "1"
@@ -49,6 +47,15 @@ if str(ROOT) not in sys.path:
 if str(FT_ROOT) not in sys.path:
     sys.path.insert(0, str(FT_ROOT))
 
+# Enable Per-Monitor V2 DPI awareness BEFORE creating any Tk/overlay windows
+# so Win32 BitBlt, SendInput, and DesktopOverlay share exact physical coordinates.
+from clashroyalebuildabot.pc_window import PcWindowDevice, enable_dpi_awareness
+
+enable_dpi_awareness()
+
+import tkinter as tk
+from tkinter import ttk
+
 # Under pythonw.exe on Windows, sys.stdout and sys.stderr are None, which crashes loguru/uvicorn.
 if sys.stdout is None or sys.stderr is None:
     _log_file = open(ROOT / "aero_gui.log", "a", encoding="utf-8", buffering=1)
@@ -64,7 +71,6 @@ from clashroyalebuildabot.api import EventHub, create_app
 from clashroyalebuildabot.bot.controller import BotController, BotStatus
 from clashroyalebuildabot.config import load_config
 from clashroyalebuildabot.overlay import DesktopOverlay
-from clashroyalebuildabot.pc_window import PcWindowDevice
 from clashroyalebuildabot.utils.logger import follow_log_level
 
 SETTINGS_PATH = ROOT / "aero_pc_settings.json"
@@ -362,7 +368,7 @@ class AeroClashDesktopApp:
         for val, text in (
             ("auto", "Автоигра (ПК)"),
             ("advisor", "Подсказчик (только стрелки)"),
-            ("adb", "Телефон по ADB"),
+            ("adb", "Телефон / MuMu (ADB)"),
         ):
             tk.Radiobutton(
                 m_row,
@@ -607,19 +613,51 @@ class AeroClashDesktopApp:
             return RoyaleFishPolicy(tau=float(self.var_tau.get()))
         return None
 
+    @staticmethod
+    def _resolve_adb_serial() -> str | None:
+        from clashroyalebuildabot.constants.paths import ADB_PATH
+
+        adb_exe = str(ADB_PATH)
+        if not Path(adb_exe).exists():
+            return None
+        try:
+            subprocess.run(
+                [adb_exe, "connect", "127.0.0.1:16384"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+            out = subprocess.check_output([adb_exe, "devices"], text=True, timeout=4)
+            online = [
+                line.split()[0]
+                for line in out.splitlines()
+                if "\tdevice" in line
+            ]
+            if "127.0.0.1:16384" in online:
+                return "127.0.0.1:16384"
+            return online[0] if online else None
+        except Exception:
+            return None
+
     def _apply_config_to_controller(self) -> None:
         self._persist()
         mode = self.var_mode.get()
+        adb_cfg: dict = {
+            "backend": "adb" if mode == "adb" else "pc_window",
+            "window_title": self.cfg_data["window_title"],
+        }
+        if mode == "adb":
+            serial = self._resolve_adb_serial()
+            if serial:
+                adb_cfg["device_serial"] = serial
         changes: dict = {
             "bot": {
                 "advisor_only": (mode == "advisor"),
                 "auto_start_game": bool(self.var_auto_start.get()),
                 "deck": list(self.cfg_data["deck"]),
             },
-            "adb": {
-                "backend": "adb" if mode == "adb" else "pc_window",
-                "window_title": self.cfg_data["window_title"],
-            },
+            "adb": adb_cfg,
             "visuals": {
                 "desktop_overlay": bool(self.var_overlay.get()) and mode != "adb",
             },

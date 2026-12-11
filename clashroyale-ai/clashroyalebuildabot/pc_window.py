@@ -87,6 +87,34 @@ def enable_dpi_awareness() -> None:
         return
     with contextlib.suppress(AttributeError, OSError):
         ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+        return
+    with contextlib.suppress(AttributeError, OSError):
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        return
+    with contextlib.suppress(AttributeError, OSError):
+        ctypes.windll.user32.SetProcessDPIAware()
+
+
+@contextlib.contextmanager
+def _per_monitor_dpi():
+    """Temporarily run Win32 rect/GDI/input calls in Per-Monitor V2 DPI context."""
+    if sys.platform != "win32":
+        yield
+        return
+    prev_ctx = None
+    user32 = ctypes.windll.user32
+    try:
+        user32.SetThreadDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+        user32.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
+        prev_ctx = user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+    except (AttributeError, OSError):
+        prev_ctx = None
+    try:
+        yield
+    finally:
+        if prev_ctx:
+            with contextlib.suppress(AttributeError, OSError):
+                user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(prev_ctx))
 
 
 def compute_playfield_rect(frame_rgb: np.ndarray) -> Rect:
@@ -123,6 +151,22 @@ def compute_playfield_rect(frame_rgb: np.ndarray) -> Rect:
     cw = max(1, cx1 - cx0)
     ch = max(1, cy1 - cy0)
     cur_ratio = cw / ch
+    if cur_ratio < _TARGET_ASPECT:
+        # Strip dark-median emulator top toolbars (e.g. MuMu Player tab strip)
+        # whose icons spike p90 above 55 while background rows stay <= 48.
+        vh = max(1, round(cw / _TARGET_ASPECT))
+        extra = max(0, ch - vh)
+        if extra > 0:
+            row_p50 = np.percentile(vmax[:, cx0:cx1], 50, axis=1)
+            max_trim = min(extra, cy1 - cy0 - 1)
+            trim = 0
+            while trim < max_trim and row_p50[cy0 + trim] <= 48:
+                trim += 1
+            if trim > 0:
+                cy0 += trim
+                ch = max(1, cy1 - cy0)
+                cur_ratio = cw / ch
+
     if abs(cur_ratio - _TARGET_ASPECT) / _TARGET_ASPECT <= 0.04:
         return (cx0, cy0, cw, ch)
 
@@ -135,7 +179,15 @@ def compute_playfield_rect(frame_rgb: np.ndarray) -> Rect:
         vw = cw
         vh = max(1, round(cw / _TARGET_ASPECT))
         vx = cx0
-        vy = cy0 + (ch - vh) // 2
+        extra = ch - vh
+        top_strip = vmax[cy0 : cy0 + extra, cx0:cx1]
+        bot_strip = vmax[cy1 - extra : cy1, cx0:cx1]
+        # Emulator chrome bars sit at the top edge and look darker/flatter
+        # than the bottom Clash Royale HUD, so align the 9:16 crop to bottom.
+        if extra > 0 and float(np.median(top_strip)) + 8.0 < float(np.median(bot_strip)):
+            vy = cy1 - vh
+        else:
+            vy = cy0 + extra // 2
     return (vx, vy, vw, vh)
 
 
@@ -243,20 +295,25 @@ class PcWindowDevice:
         return None
 
     def _client_screen_rect(self, hwnd: int) -> Rect | None:
-        user32 = ctypes.windll.user32
-        rect = wt.RECT()
-        if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
-            return None
-        cw = rect.right - rect.left
-        ch = rect.bottom - rect.top
-        if cw <= 0 or ch <= 0:
-            return None
-        pt = wt.POINT(0, 0)
-        if not user32.ClientToScreen(hwnd, ctypes.byref(pt)):
-            return None
-        return (pt.x, pt.y, cw, ch)
+        with _per_monitor_dpi():
+            user32 = ctypes.windll.user32
+            rect = wt.RECT()
+            if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
+                return None
+            cw = rect.right - rect.left
+            ch = rect.bottom - rect.top
+            if cw <= 0 or ch <= 0:
+                return None
+            pt = wt.POINT(0, 0)
+            if not user32.ClientToScreen(hwnd, ctypes.byref(pt)):
+                return None
+            return (pt.x, pt.y, cw, ch)
 
     def _capture_rect_rgb(self, rect: Rect) -> np.ndarray | None:
+        with _per_monitor_dpi():
+            return self._capture_rect_rgb_impl(rect)
+
+    def _capture_rect_rgb_impl(self, rect: Rect) -> np.ndarray | None:
         sx, sy, sw, sh = rect
         user32 = ctypes.windll.user32
         gdi32 = ctypes.windll.gdi32
@@ -369,25 +426,26 @@ class PcWindowDevice:
         return None
 
     def _send_mouse_abs(self, screen_x: int, screen_y: int, flags: int) -> None:
-        user32 = ctypes.windll.user32
-        vx = user32.GetSystemMetrics(_SM_XVIRTUALSCREEN)
-        vy = user32.GetSystemMetrics(_SM_YVIRTUALSCREEN)
-        vw = max(1, user32.GetSystemMetrics(_SM_CXVIRTUALSCREEN))
-        vh = max(1, user32.GetSystemMetrics(_SM_CYVIRTUALSCREEN))
-        nx = int(((screen_x - vx) * 65535) / max(1, vw - 1))
-        ny = int(((screen_y - vy) * 65535) / max(1, vh - 1))
+        with _per_monitor_dpi():
+            user32 = ctypes.windll.user32
+            vx = user32.GetSystemMetrics(_SM_XVIRTUALSCREEN)
+            vy = user32.GetSystemMetrics(_SM_YVIRTUALSCREEN)
+            vw = max(1, user32.GetSystemMetrics(_SM_CXVIRTUALSCREEN))
+            vh = max(1, user32.GetSystemMetrics(_SM_CYVIRTUALSCREEN))
+            nx = int(((screen_x - vx) * 65535) / max(1, vw - 1))
+            ny = int(((screen_y - vy) * 65535) / max(1, vh - 1))
 
-        inp = _INPUT()
-        inp.type = _INPUT_MOUSE
-        inp._input.mi = _MOUSEINPUT(
-            dx=nx,
-            dy=ny,
-            mouseData=0,
-            dwFlags=flags | _MOUSEEVENTF_ABSOLUTE | _MOUSEEVENTF_VIRTUALDESK,
-            time=0,
-            dwExtraInfo=0,
-        )
-        user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
+            inp = _INPUT()
+            inp.type = _INPUT_MOUSE
+            inp._input.mi = _MOUSEINPUT(
+                dx=nx,
+                dy=ny,
+                mouseData=0,
+                dwFlags=flags | _MOUSEEVENTF_ABSOLUTE | _MOUSEEVENTF_VIRTUALDESK,
+                time=0,
+                dwExtraInfo=0,
+            )
+            user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
 
     def _ready_viewport(self) -> Rect | None:
         if self._closed.is_set():

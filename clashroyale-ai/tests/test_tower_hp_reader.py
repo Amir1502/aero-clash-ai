@@ -300,3 +300,23 @@ def test_filter_reset_prevents_stray_frame_after_occlusion() -> None:
     # ...must not let a single stray reading after the occlusion commit.
     hp = hp_filter.update(hp, 200, 0.2 + CONFIRM_SECONDS + 1.0, 4032.0)
     assert hp == 2000
+
+
+def test_reads_shifted_zero_notch_princess_towers() -> None:
+    image = np.zeros((652, 368, 3), np.uint8)
+    for tower, dy in (
+        ("left_enemy_princess", -20),
+        ("right_enemy_princess", -20),
+        ("right_ally_princess", -12),
+    ):
+        left, top, _, _ = TOWER_BOXES[tower]
+        crop = load(os.path.join(DATA, f"tower_{tower}.png"))
+        h, w = crop.shape[:2]
+        nt = max(0, top + dy)
+        image[nt : nt + h, left : left + w] = crop
+    reader, _ = reader_and_clock()
+    reader.run(image)
+    towers = reader.run(image)
+    assert towers.left_enemy_princess.hp == 2030
+    assert towers.right_enemy_princess.hp == 1145
+    assert towers.right_ally_princess.hp == 1459

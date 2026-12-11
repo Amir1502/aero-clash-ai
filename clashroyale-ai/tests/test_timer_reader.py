@@ -73,3 +73,12 @@ def test_reset_forgets_the_reading() -> None:
     reader.run(frame("timer_2_29"))
     reader.reset()
     assert reader.latest().time_left == UNKNOWN_TIME
+
+
+def test_reads_timer_at_top_edge_zero_notch() -> None:
+    image = np.zeros((652, 368, 3), np.uint8)
+    left, top, right, bottom = TIMER_BOX
+    crop = load(os.path.join(DATA, "timer_1_01.png"))
+    bh = bottom - top
+    image[0:bh, left:right] = crop
+    assert TimerReader().run(image) == Timer(time_left=61, overtime=False)

@@ -163,6 +163,22 @@ class HPFilter:
         return hp
 
 
+# Vertical offsets (in 368x652 px) checked when dy=0 misses a tower HP on
+# zero-notch 9:16 displays (e.g. MuMu Player 1080x1920).
+TOWER_SHIFT_OFFSETS = (-20, -12, 8)
+
+
+def _shifted_tower_box(
+    box: tuple[int, int, int, int], dy: int, height: int = 652
+) -> tuple[int, int, int, int]:
+    if dy == 0:
+        return box
+    left, top, right, bottom = box
+    bh = bottom - top
+    new_top = min(max(0, top + dy), max(0, height - bh))
+    return (left, new_top, right, min(height, new_top + bh))
+
+
 class TowerHPReader:
     def __init__(
         self,
@@ -205,6 +221,28 @@ class TowerHPReader:
         hps = (
             self._model.read([tower for _, tower in active]) if active else []
         )
+        # Fallback for zero-notch fullscreen displays where tower bars sit higher.
+        missed_indices = [idx for idx, hp in enumerate(hps) if hp is None]
+        if missed_indices:
+            img_h = image.shape[0]
+            fallback_jobs: list[tuple[int, np.ndarray]] = []
+            for idx in missed_indices:
+                name, _ = active[idx]
+                box = TOWER_BOXES[name]
+                for dy in TOWER_SHIFT_OFFSETS:
+                    fallback_jobs.append(
+                        (idx, crop(image, _shifted_tower_box(box, dy, img_h)))
+                    )
+            fallback_hps = self._model.read([c for _, c in fallback_jobs])
+            for (idx, shifted_crop), shifted_hp in zip(
+                fallback_jobs, fallback_hps, strict=True
+            ):
+                if hps[idx] is not None or shifted_hp is None:
+                    continue
+                name, _ = active[idx]
+                if bar_share(shifted_crop, "enemy" in name) >= BAR_SHARE:
+                    active[idx] = (name, shifted_crop)
+                    hps[idx] = shifted_hp
         changes = {}
         for (name, tower), hp in zip(active, hps, strict=True):
             last = getattr(self._towers, name)

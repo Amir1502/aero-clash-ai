@@ -25,7 +25,7 @@ MODEL_PATH = os.path.join(MODELS_DIR, "timer_digits.xml")
 # The model's characters: a "+" leads in overtime.
 CHARS = "0123456789:+"
 _TIME = re.compile(r"(\+?)(\d):([0-5]\d)")
-TIMER_SHIFT_OFFSETS = (0, -8, -16, -24, 8, 16)
+TIMER_SHIFT_OFFSETS = (0, -8, -16, -24, -28, -31, 8, 16)
 
 
 def _shifted_timer_box(dy: int, height: int = 652) -> tuple[int, int, int, int]:
